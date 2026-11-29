@@ -352,7 +352,7 @@ bold_italic_font auto
 #: with the cursor.
 
 # cursor_trail 0
-cursor_trail 15
+cursor_trail 200
 
 #: Set this to a value larger than zero to enable a "cursor trail"
 #: animation. This is an animation that shows a "trail" following the
@@ -1441,6 +1441,7 @@ mouse_hide_wait -3.0
 #: dim-inactive-windows.
 
 # hide_window_decorations no
+hide_window_decorations yes
 
 #: Hide the window decorations (title-bar and window borders) with
 #: yes. On macOS, titlebar-only and titlebar-and-corners can be used
@@ -1523,6 +1524,7 @@ mouse_hide_wait -3.0
 #: preference as a string of characters.
 
 # confirm_os_window_close -1
+confirm_os_window_close 0
 
 #: Ask for confirmation when closing an OS window or a tab with at
 #: least this number of kitty windows in it by window manager (e.g.
@@ -1628,6 +1630,7 @@ mouse_hide_wait -3.0
 #: the current tab.
 
 # tab_bar_style fade
+tab_bar_style powerline
 
 #: The tab bar style, can be one of:
 
@@ -1710,6 +1713,7 @@ mouse_hide_wait -3.0
 #: the tab_bar_style.
 
 # tab_powerline_style angled
+tab_powerline_style slanted 
 
 #: The powerline separator style between tabs in the tab bar when
 #: using powerline as the tab_bar_style, can be one of: angled,
@@ -2466,6 +2470,7 @@ background_opacity 0.8
 #: Only the first valid match, in the order specified, is sourced.
 
 # notify_on_cmd_finish never
+notify_on_cmd_finish invisible 20
 
 #: Show a desktop notification when a long-running command finishes
 #: (needs shell_integration). The possible values are:
@@ -3619,3 +3624,9 @@ background_opacity 0.8
 #: }}}
 
 #: }}}
+
+
+# BEGIN_KITTY_THEME
+# Tokyo Night Moon
+include current-theme.conf
+# END_KITTY_THEME
