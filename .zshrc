@@ -56,10 +56,9 @@ if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
 fi
 
 # nvim
-alias v='NVIM_APPNAME=lazyvim nvim'
-alias nv='NVIM_APPNAME=nvchad nvim'
-export EDITOR=nv
-export VISUAL=nv
+alias v='NVIM_APPNAME=nvchad nvim'
+export EDITOR=v
+export VISUAL=v
 
 # manual plugins
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
