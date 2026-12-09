@@ -325,6 +325,19 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 
+-- Region: clipboard only
+hl.bind("Print", hl.dsp.exec_cmd(
+    'grim -g "$(slurp)" - | wl-copy && ' ..
+    'notify-send -t 1000 "Screenshot" "Copied region to clipboard"'
+))
+
+-- Full screen: save and copy
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(
+    'mkdir -p "$(xdg-user-dir PICTURES)/Screenshots" && ' ..
+    'grim - | tee >(wl-copy) > "$(xdg-user-dir PICTURES)/Screenshots/Screenshot-$(date +%F_%H-%M-%S).png" && ' ..
+    'notify-send -t 1000 "Screenshot" "Saved and copied full screenshot"'
+))
+
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
