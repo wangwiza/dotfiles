@@ -3,3 +3,4 @@
 	email = 76924804+wangwiza@users.noreply.github.com
 [init]
 	defaultBranch = main
+	defaultObjectFormat = sha256
