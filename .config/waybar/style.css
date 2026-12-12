@@ -1,0 +1,166 @@
+/* Gruvbox palette matched to Hyprland appearance.lua:
+   active border #fabd2f -> #fe8019, rounding 10 */
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 12px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background-color: #282828;
+    color: #ebdbb2;
+    border-right: 2px solid #fe8019;
+    transition-property: background-color;
+    transition-duration: .5s;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+tooltip {
+    background-color: #1d2021;
+    color: #ebdbb2;
+    border: 1px solid #fabd2f;
+    border-radius: 10px;
+}
+
+tooltip label {
+    padding: 4px 8px;
+}
+
+/* --- Workspaces (top) --- */
+#workspaces {
+    padding: 6px 0;
+}
+
+#workspaces button {
+    padding: 4px 0;
+    margin: 2px 6px;
+    min-width: 28px;
+    min-height: 28px;
+    color: #ebdbb2;
+    background-color: transparent;
+    border-radius: 10px;
+}
+
+#workspaces button:hover {
+    background-color: #3c3836;
+    color: #ebdbb2;
+}
+
+#workspaces button.active {
+    background-color: #fabd2f;
+    color: #282828;
+    font-weight: bold;
+}
+
+#workspaces button.urgent {
+    background-color: #fb4934;
+    color: #282828;
+    animation: urgent-blink 1s ease-in-out infinite alternate;
+}
+
+@keyframes urgent-blink {
+    from { background-color: #fb4934; }
+    to   { background-color: #ebdbb2; }
+}
+
+/* --- Submap / focused window (middle) --- */
+#submap {
+    padding: 6px 0;
+    margin: 0 4px;
+    color: #b8bb26;
+    font-style: italic;
+}
+
+#window {
+    padding: 8px 0;
+    margin: 0 4px;
+    color: #fabd2f;
+    font-size: 14px;
+}
+
+window#waybar.empty #window {
+    background-color: transparent;
+}
+
+/* --- Bottom cluster --- */
+#mpd,
+#idle_inhibitor,
+#wireplumber,
+#network,
+#language,
+#clock,
+#custom-power {
+    padding: 6px 0;
+    margin: 0 4px;
+}
+
+#mpd {
+    color: #b8bb26;
+}
+
+#mpd.paused {
+    color: #928374;
+}
+
+#mpd.disconnected {
+    color: #928374;
+}
+
+#wireplumber.muted {
+    color: #fb4934;
+}
+
+#network.disconnected {
+    color: #fb4934;
+}
+
+#clock {
+    font-weight: bold;
+    color: #fabd2f;
+}
+
+/* --- System drawer --- */
+#cpu,
+#memory,
+#temperature {
+    padding: 6px 0;
+    margin: 0 4px;
+}
+
+#temperature.critical {
+    color: #fb4934;
+    font-weight: bold;
+}
+
+.sys-child {
+    background-color: #32302f;
+    border-radius: 10px;
+}
+
+/* --- Tray / power --- */
+#tray {
+    padding: 6px 0;
+    margin: 0 4px;
+    background-color: transparent;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: #fb4934;
+    border-radius: 10px;
+}
+
+#custom-power {
+    color: #fe8019;
+    font-size: 14px;
+    margin-bottom: 8px;
+}

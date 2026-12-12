@@ -1,0 +1,164 @@
+// -*- mode: jsonc -*-
+{
+    "position": "left",
+    "width": 48,
+    "spacing": 4,
+
+    // In a vertical bar: left = top, center = middle, right = bottom
+    "modules-left": [
+        "hyprland/workspaces",
+        "hyprland/submap"
+    ],
+    "modules-center": [
+        "hyprland/window"
+    ],
+    "modules-right": [
+        "mpd",
+        "idle_inhibitor",
+        "wireplumber",
+        "network",
+        "group/system",
+        "hyprland/language",
+        "clock",
+        "tray",
+        "custom/power"
+    ],
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "disable-scroll": true,
+        "persistent-workspaces": {
+            "*": 5
+        },
+        "format-icons": {
+            "default": "",
+            "urgent": "",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4",
+            "5": "5"
+        }
+    },
+
+    "hyprland/submap": {
+        "format": "{}"
+    },
+
+    "hyprland/window": {
+        "format": "",
+        "icon": true,
+        "icon-size": 22,
+        "tooltip": true,
+        "tooltip-format": "{title}"
+    },
+
+    "mpd": {
+        "format": "{stateIcon}",
+        "format-disconnected": "",
+        "format-stopped": "",
+        "unknown-tag": "N/A",
+        "interval": 5,
+        "state-icons": {
+            "paused": "",
+            "playing": ""
+        },
+        // Full track details live in the tooltip; the bar itself is icon-only
+        "tooltip-format": "{artist} - {album} - {title}\n{elapsedTime:%M:%S}/{totalTime:%M:%S} · track {songPosition}/{queueLength} · volume {volume}%",
+        "tooltip-format-disconnected": "MPD (disconnected)",
+        "tooltip-format-stopped": "MPD (stopped)"
+    },
+
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "",
+            "deactivated": ""
+        }
+    },
+
+    "wireplumber": {
+        "format": "{icon}",
+        "format-muted": "󰅶",
+        "format-bluetooth": "{icon}",
+        "format-bluetooth-muted": "󰅶",
+        "format-icons": ["", "", ""],
+        "scroll-step": 5,
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "tooltip-format": "{node_name}\n{volume}% · mic {source_volume}% ({source_desc})"
+    },
+
+    "network": {
+        "format-wifi": "",
+        "format-ethernet": "󰊗",
+        "format-linked": "󰊗",
+        "format-disconnected": "⚠",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%) via {gwaddr}",
+        "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr} via {gwaddr}",
+        "tooltip-format": "{ifname} via {gwaddr}"
+    },
+
+    "group/system": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 500,
+            "children-class": "sys-child",
+            "transition-left-to-right": false
+        },
+        "modules": [
+            "cpu",
+            "memory",
+            "temperature"
+        ]
+    },
+    "cpu": {
+        "format": "",
+        "tooltip-format": "CPU {usage}%\n{avg_frequency} GHz"
+    },
+    "memory": {
+        "format": "",
+        "tooltip-format": "{used} GiB / {total} GiB ({percentage}%)"
+    },
+    "temperature": {
+        "critical-threshold": 80,
+        "format": "",
+        "format-critical": "",
+        "format-icons": ["󰉬", "", "󰉪"],
+        "tooltip-format": "{temperatureC}°C"
+    },
+
+    "hyprland/language": {
+        "format": "{}",
+        "format-en": "US",
+        "format-fr": "CA",
+        "format-ca": "CA",
+        "tooltip-format": "{long}"
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%Y-%m-%d}",
+        "rotate": 90,
+        "on-click": "mode",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 6
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "menu": "on-click",
+        "menu-file": "$HOME/.config/waybar/power_menu.xml",
+        "menu-actions": {
+            "shutdown": "shutdown",
+            "reboot": "reboot",
+            "suspend": "systemctl suspend",
+            "logout": "uwsm stop"
+        }
+    }
+}
