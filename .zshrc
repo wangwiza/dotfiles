@@ -10,6 +10,9 @@ autoload -Uz compinit
 compinit
 # End of lines added by compinstall
 
+# MPD/RMPC
+export MPD_HOST="$XDG_RUNTIME_DIR/mpd/socket"
+
 # create a zkbd compatible hash;
 # to add other keys to this hash, see: man 5 terminfo
 typeset -g -A key
@@ -74,6 +77,8 @@ function y() {
 }
 
 fastfetch
+
+
 
 # invoke plugins
 eval "$(starship init zsh)"

@@ -1,0 +1,78 @@
+directory: ~/music/library
+library: ~/.config/beets/library.db
+
+# Keep Japanese/Unicode names exactly as tagged.
+asciify_paths: no
+
+# Keep "ft." credits in the artist field.
+artist_credit: yes
+
+import:
+    copy: yes
+    move: no
+    write: yes
+    resume: ask
+    quiet: no
+    quiet_fallback: skip
+    log: ~/music/.beets/import.log
+    duplicate_action: ask
+    duplicate_keys:
+        album: albumartist album mb_albumid
+        item: artist title
+
+# ALAC/AIFF/WAV -> FLAC automatically; lossy files stay untouched.
+convert:
+    auto: yes
+    format: flac
+    never_convert_lossy_files: yes
+    delete_originals: no
+    tmpdir: /home/will/music/.beets/tmp
+
+match:
+    # 0.04 (beets default) rejects correct Japanese/English and edition
+    # variants at 0.08-0.20. Below 0.20 auto-imports; 0.20-0.30 prompts.
+    strong_rec_thresh: 0.20
+    medium_rec_thresh: 0.30
+    max_rec:
+        missing_tracks: medium
+        unmatched_tracks: medium
+
+paths:
+    default: $albumartist/$album%aunique{}/$track $title
+    singleton: Non-Album/$artist/$title
+    comp: Compilations/$album%aunique{}/$track $title
+
+replaygain:
+    backend: ffmpeg
+    # parallel_on_import races convert/move (files vanish before ffmpeg
+    # opens them; exit 254). threads only applies to `beet replaygain`.
+    parallel_on_import: no
+    threads: 12
+
+fetchart:
+    auto: yes
+    maxwidth: 1200
+    max_filesize: 10000000
+
+embedart:
+    auto: yes
+    maxwidth: 1200
+
+lyrics:
+    auto: yes
+
+lastgenre:
+    auto: yes
+
+plugins:
+    - musicbrainz
+    - convert
+    - fetchart
+    - embedart
+    - lyrics
+    - replaygain
+    - lastgenre
+    - duplicates
+    - missing
+    - info
+    - edit
