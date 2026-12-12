@@ -4,6 +4,8 @@
 local terminal    = "kitty"
 local fileManager = "kitty --hold yazi"
 local menu = 'rofi -show run -run-command "uwsm app -- {cmd}"'
+local browser = "librewolf"
+local music   = "kitty --title rmpc -e rmpc"
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -14,7 +16,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("uwsm app -- " .. terminal))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm stop"))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm app -- " .. music))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("uwsm app -- " .. browser))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("uwsm app -- " .. fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))

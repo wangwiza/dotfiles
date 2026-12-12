@@ -1,0 +1,6 @@
+# Session environment for uwsm-managed graphical session.
+# Sourced by the uwsm preloader at login and exported to the systemd
+# activation environment (and thus to the compositor and uwsm-scoped
+# apps). Mirrors the shell export in ~/.zshrc, which scoped apps launched
+# from binds/launcher do not inherit.
+export MPD_HOST="$XDG_RUNTIME_DIR/mpd/socket"
