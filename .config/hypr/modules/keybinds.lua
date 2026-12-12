@@ -2,8 +2,8 @@
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "kitty --hold yazi"
-local menu = 'rofi -show run -run-command "uwsm app -- {cmd}"'
+local fileManager = "kitty -e yazi"
+local menu = 'rofi -show run'
 local browser = "librewolf"
 local music   = "kitty --title rmpc -e rmpc"
 
