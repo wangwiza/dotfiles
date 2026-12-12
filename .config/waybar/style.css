@@ -1,7 +1,7 @@
 /* Gruvbox palette matched to Hyprland appearance.lua:
    active border #fabd2f -> #fe8019, rounding 10 */
 * {
-    font-family: "JetBrainsMono Nerd Font";
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
     font-size: 12px;
     min-height: 0;
     border: none;
@@ -11,7 +11,7 @@
 window#waybar {
     background-color: #282828;
     color: #ebdbb2;
-    border-right: 2px solid #fe8019;
+    border-radius: 0 0px 0px 0;
     transition-property: background-color;
     transition-duration: .5s;
 }
@@ -31,17 +31,18 @@ tooltip label {
     padding: 4px 8px;
 }
 
-/* --- Workspaces (top) --- */
+/* --- Workspaces (top): inactive boxes shrink, active is full-size --- */
 #workspaces {
     padding: 6px 0;
 }
 
 #workspaces button {
-    padding: 4px 0;
-    margin: 2px 6px;
-    min-width: 28px;
-    min-height: 28px;
-    color: #ebdbb2;
+    padding: 1px 0;
+    margin: 1px 11px;
+    min-width: 18px;
+    min-height: 18px;
+    font-size: 8px;
+    color: #7c6f64;
     background-color: transparent;
     border-radius: 10px;
 }
@@ -52,8 +53,13 @@ tooltip label {
 }
 
 #workspaces button.active {
+    padding: 4px 0;
+    margin: 2px 6px;
+    min-width: 28px;
+    min-height: 32px;
     background-color: #fabd2f;
     color: #282828;
+    font-size: 16px;
     font-weight: bold;
 }
 
@@ -77,26 +83,51 @@ tooltip label {
 }
 
 #window {
+    min-width: 38px;
     padding: 8px 0;
-    margin: 0 4px;
+    margin: 0;
     color: #fabd2f;
     font-size: 14px;
+}
+
+#window image {
+    margin: 0 9px;
 }
 
 window#waybar.empty #window {
     background-color: transparent;
 }
 
-/* --- Bottom cluster --- */
+/* --- Bottom cluster: uniform 38px slots on one centerline --- */
 #mpd,
 #idle_inhibitor,
 #wireplumber,
 #network,
 #language,
 #clock,
-#custom-power {
+#tray,
+#custom-power,
+#custom-sys,
+#cpu,
+#memory,
+#temperature {
+    min-width: 38px;
     padding: 6px 0;
-    margin: 0 4px;
+    margin: 0;
+}
+
+#mpd label,
+#idle_inhibitor label,
+#wireplumber label,
+#network label,
+#language label,
+#clock label,
+#custom-power label,
+#custom-sys label,
+#cpu label,
+#memory label,
+#temperature label {
+    min-width: 38px;
 }
 
 #mpd {
@@ -111,6 +142,10 @@ window#waybar.empty #window {
     color: #928374;
 }
 
+#idle_inhibitor {
+    margin-left: -3px;
+}
+
 #wireplumber.muted {
     color: #fb4934;
 }
@@ -120,18 +155,12 @@ window#waybar.empty #window {
 }
 
 #clock {
+    font-size: 11px;
     font-weight: bold;
     color: #fabd2f;
 }
 
 /* --- System drawer --- */
-#cpu,
-#memory,
-#temperature {
-    padding: 6px 0;
-    margin: 0 4px;
-}
-
 #temperature.critical {
     color: #fb4934;
     font-weight: bold;
@@ -144,8 +173,6 @@ window#waybar.empty #window {
 
 /* --- Tray / power --- */
 #tray {
-    padding: 6px 0;
-    margin: 0 4px;
     background-color: transparent;
 }
 
@@ -162,5 +189,5 @@ window#waybar.empty #window {
 #custom-power {
     color: #fe8019;
     font-size: 14px;
-    margin-bottom: 8px;
+    padding: 8px 0 12px;
 }

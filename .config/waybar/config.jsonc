@@ -1,7 +1,7 @@
 // -*- mode: jsonc -*-
 {
     "position": "left",
-    "width": 48,
+    "width": 40,
     "spacing": 4,
 
     // In a vertical bar: left = top, center = middle, right = bottom
@@ -14,7 +14,6 @@
     ],
     "modules-right": [
         "mpd",
-        "idle_inhibitor",
         "wireplumber",
         "network",
         "group/system",
@@ -28,21 +27,26 @@
         "format": "{icon}",
         "disable-scroll": true,
         "persistent-workspaces": {
-            "*": 5
+            "*": 10
         },
         "format-icons": {
             "default": "",
-            "urgent": "",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "4": "4",
-            "5": "5"
+            "1": "一",
+            "2": "二",
+            "3": "三",
+            "4": "四",
+            "5": "五",
+            "6": "六",
+            "7": "七",
+            "8": "八",
+            "9": "九",
+            "10": "十"
         }
     },
 
     "hyprland/submap": {
-        "format": "{}"
+        "format": "{}",
+        "rotate": 90
     },
 
     "hyprland/window": {
@@ -72,8 +76,8 @@
     "idle_inhibitor": {
         "format": "{icon}",
         "format-icons": {
-            "activated": "",
-            "deactivated": ""
+            "activated": "󰈈",
+            "deactivated": "󰈉"
         }
     },
 
@@ -107,24 +111,33 @@
             "transition-left-to-right": false
         },
         "modules": [
+            "custom/sys",
             "cpu",
             "memory",
             "temperature"
         ]
     },
-    "cpu": {
+    // Icon-only drawer leader; the numeric cpu/memory/temperature
+    // modules are revealed on expansion (rotated to fit the column)
+    "custom/sys": {
         "format": "",
+        "tooltip": false
+    },
+    "cpu": {
+        "format": "{usage}%",
+        "rotate": 90,
         "tooltip-format": "CPU {usage}%\n{avg_frequency} GHz"
     },
     "memory": {
-        "format": "",
+        "format": "{percentage}%",
+        "rotate": 90,
         "tooltip-format": "{used} GiB / {total} GiB ({percentage}%)"
     },
     "temperature": {
         "critical-threshold": 80,
-        "format": "",
-        "format-critical": "",
-        "format-icons": ["󰉬", "", "󰉪"],
+        "format": "{temperatureC}°C",
+        "format-critical": "{temperatureC}°C",
+        "rotate": 90,
         "tooltip-format": "{temperatureC}°C"
     },
 
@@ -137,20 +150,20 @@
     },
 
     "clock": {
-        "format": "{:%H:%M}",
-        "format-alt": "{:%Y-%m-%d}",
-        "rotate": 90,
+        "justify": "center",
+        "format": "{:%H\n%M}",
+        "format-alt": "{:%d %b\n%Y}",
         "on-click": "mode",
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
     },
 
     "tray": {
-        "icon-size": 16,
-        "spacing": 6
+        "icon-size": 14,
+        "spacing": 4
     },
 
     "custom/power": {
-        "format": "⏻",
+        "format": "󰐥",
         "tooltip": false,
         "menu": "on-click",
         "menu-file": "$HOME/.config/waybar/power_menu.xml",
