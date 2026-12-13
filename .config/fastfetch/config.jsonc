@@ -4,6 +4,12 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
+    // Studio Stellar emblem as braille art, converted from studio-stellar.webp
+    // (crop 337x470+424+308, resized to 52x72 dots = 26x18 cells, threshold 128;
+    //  $1 = orange helix, $2 = yellow star).
+    "type": "file",
+    "source": "~/.config/fastfetch/studio-stellar.txt",
+    "padding": { "left": 2 },
     "color": {
       "1": "#fe8019",
       "2": "#fabd2f"
