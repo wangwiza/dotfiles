@@ -18,6 +18,7 @@
         "wireplumber",
         "network",
         "bluetooth",
+        "privacy",
         "cpu",
         "memory",
         "systemd-failed-units",
@@ -82,14 +83,6 @@
         "tooltip-format-stopped": "MPD (stopped)"
     },
 
-    "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": {
-            "activated": "󰈈",
-            "deactivated": "󰈉"
-        }
-    },
-
     "wireplumber": {
         "format": "{icon}",
         "format-muted": "󰅶",
@@ -103,13 +96,14 @@
     },
 
     "network": {
-        "format-wifi": "",
-        "format-ethernet": "󰊗",
-        "format-linked": "󰊗",
+        "format-wifi": "󰖩",
+        "format-ethernet": "󰈀",
+        "format-linked": "󰈀",
         "format-disconnected": "⚠",
         "tooltip-format-wifi": "{essid} ({signalStrength}%) via {gwaddr}",
         "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr} via {gwaddr}",
-        "tooltip-format": "{ifname} via {gwaddr}"
+        "tooltip-format": "{ifname} via {gwaddr}",
+        "on-click": "uwsm app -- kitty -e nmtui"
     },
 
     "bluetooth": {
@@ -125,8 +119,18 @@
         "tooltip-format-no-controller": "No Bluetooth controller",
         "tooltip-format-enumerate-connected": "{device_alias}  {device_address}",
         "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
-        "on-click": "kitty -e bluetui",
+        "on-click": "uwsm app -- kitty -e bluetui",
         "on-click-right": "rfkill toggle bluetooth"
+    },
+
+    "privacy": {
+        "icon-size": 14,
+        "icon-spacing": 4,
+        // No slide-in: keep the cluster geometry static
+        "transition-duration": 0,
+        "modules": [
+            { "type": "screenshare", "tooltip": true }
+        ]
     },
 
     "cpu": {
@@ -137,7 +141,9 @@
             "warning": 70,
             "critical": 90
         },
-        "tooltip": false
+        "tooltip": true,
+        "tooltip-format": "load {load1:.2f} · {load5:.2f} · {load15:.2f}\n{avg_frequency:.2f} GHz avg · {max_frequency:.2f} GHz max",
+        "on-click": "uwsm app -- kitty -e btop"
     },
     "memory": {
         "format": "<span foreground='#928374'>RAM</span>\n{percentage}%",
@@ -147,11 +153,14 @@
             "warning": 70,
             "critical": 90
         },
-        "tooltip": false
+        "tooltip": true,
+        "tooltip-format": "{used:.1f} / {total:.1f} GiB used\nswap {swapUsed:.1f} / {swapTotal:.1f} GiB ({swapPercentage}%)",
+        "on-click": "uwsm app -- kitty -e btop"
     },
     "systemd-failed-units": {
         "hide-on-ok": true,
-        "format": "󰅚 {nr_failed}"
+        "format": "󰅚 {nr_failed}",
+        "on-click": "uwsm app -- kitty --hold -e systemctl --failed"
     },
 
     "hyprland/language": {
@@ -159,26 +168,35 @@
         "format-en": "US",
         "format-fr": "CA",
         "format-ca": "CA",
-        "tooltip-format": "{long}"
+        "tooltip-format": "{long}",
+        "on-click": "hyprctl switchxkblayout all next"
     },
 
     "clock": {
         "justify": "center",
         "format": "{:%H\n%M}",
-        "format-alt": "{:%a\n%d/%m}",
-        "on-click": "mode",
         "tooltip-format": "<tt><small>{calendar}</small></tt>",
         "calendar": {
+            "on-scroll": 1,
             "format": {
                 "months": "<b>{}</b>",
                 "today": "<span foreground='#fe8019'><b><u>{}</u></b></span>"
             }
+        },
+        // Legacy on-click values are executed as shell commands unless the key
+        // is also listed here; these route to Clock's built-in calendar actions.
+        "actions": {
+            "on-click-right": "mode",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
         }
     },
 
     "tray": {
         "icon-size": 16,
-        "spacing": 4
+        "spacing": 4,
+        "show-passive-items": true,
+        "ignore-list": []
     },
 
     "custom/power": {

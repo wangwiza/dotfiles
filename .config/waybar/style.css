@@ -2,7 +2,6 @@
    GTK3 has no var(); @define-color is its native mechanism. */
 @define-color gb_bg0    #1d2021;
 @define-color gb_bg1    #282828;
-@define-color gb_bg2    #32302f;
 @define-color gb_bg3    #3c3836;
 @define-color gb_fg     #ebdbb2;
 @define-color gb_gray   #928374;
@@ -25,13 +24,7 @@
    The :hover/:active variants are needed because Adwaita's own state rules
    otherwise outrank the bare `button` selector and paint a gradient that
    cross-fades, which made workspace pills look like they were growing. */
-button {
-    background-image: none;
-    box-shadow: none;
-    text-shadow: none;
-    transition: none;
-}
-
+button,
 button:hover,
 button:active {
     background-image: none;
@@ -46,10 +39,6 @@ button:active {
 window#waybar {
     background-color: @gb_bg1;
     color: @gb_fg;
-}
-
-window#waybar.hidden {
-    opacity: 0.2;
 }
 
 /* Second bar: the two workspace-corner fillets next to the 40px bar.
@@ -81,22 +70,23 @@ tooltip label {
     padding: 4px 8px;
 }
 
-/* --- Workspaces (top): inactive boxes shrink, active is full-size --- */
+/* --- Workspaces (top): one uniform pill size; only colour changes.
+   A constant geometry avoids the reflow that made the column jump when
+   switching. GTK3 cannot smoothly interpolate min-width/padding/font-size,
+   so equal-sized buttons are the reliable fix. */
 #workspaces {
     padding: 6px 0;
 }
 
 #workspaces button {
-    padding: 1px 11px;
-    margin: 1px 0;
-    min-width: 18px;
-    min-height: 18px;
-    font-size: 8px;
+    padding: 0;
+    margin: 2px 5px;
+    min-width: 30px;
+    min-height: 32px;
+    font-size: 16px;
     color: @gb_aqua;
     background-color: transparent;
-    background-clip: content-box;
     border-radius: 10px;
-    transition: none;
 }
 
 /* Persistent slot with no windows: dimmer than an occupied workspace */
@@ -109,31 +99,22 @@ tooltip label {
     color: @gb_green;
 }
 
-/* Full 40px row highlight, flush to the screen edge */
+/* Same inset pill as active: border-box clipping rounds all four corners */
 #workspaces button:hover {
     background-color: @gb_bg3;
-    background-clip: border-box;
-    border-radius: 0 6px 6px 0;
     color: @gb_yellow;
 }
 
-/* Orange numeral on a tinted pill; re-pins clip/radius over :hover */
 #workspaces button.active {
-    padding: 4px 6px;
-    margin: 2px 0;
-    min-width: 28px;
-    min-height: 32px;
-    font-size: 16px;
     font-weight: bold;
     color: @gb_orange;
     background-color: alpha(@gb_orange, 0.16);
-    background-clip: content-box;
-    border-radius: 10px;
 }
 
 #workspaces button.urgent {
     background-color: @gb_red;
     color: @gb_bg1;
+    font-weight: bold;
     animation: urgent-blink 1s ease-in-out infinite alternate;
 }
 
@@ -150,51 +131,29 @@ tooltip label {
     font-style: italic;
 }
 
-#window {
-    min-width: 38px;
-    padding: 8px 0;
-    margin: 0;
-    color: @gb_yellow;
-    font-size: 14px;
-}
-
+/* The centre container packs modules at their natural width and the
+   window's icon is packed at the start of its own horizontal box, so
+   the side margins are what put it on the bar axis. */
 #window image {
     margin: 0 9px;
 }
 
-/* --- Bottom cluster: uniform 38px slots on one centerline --- */
-#mpd,
-#wireplumber,
-#network,
-#bluetooth,
-#language,
-#clock,
-#tray,
-#custom-power,
+/* --- Bottom cluster: one 30px inset pill per module.
+   30px + 5px each side = the full 40px bar width. `.module` is the
+   widget carrying the module name: the label for text modules, the
+   box for tray/icon modules. Privacy's box has the name but no class. --- */
+.modules-right .module,
+#privacy {
+    min-width: 30px;
+    padding: 6px 0;
+    margin: 0 5px;
+    border-radius: 10px;
+}
+
+/* Two-line labels must stay within the 30px pill */
 #cpu,
 #memory,
-#systemd-failed-units {
-    min-width: 38px;
-    padding: 6px 0;
-    margin: 0;
-}
-
-#mpd label,
-#wireplumber label,
-#network label,
-#bluetooth label,
-#language label,
-#clock label,
-#custom-power label,
-#cpu label,
-#memory label,
-#systemd-failed-units label {
-    min-width: 38px;
-}
-
-/* Two-line labels must stay within the 38px column */
-#cpu,
-#memory {
+#clock {
     font-size: 11px;
 }
 
@@ -215,10 +174,6 @@ tooltip label {
     color: @gb_red;
 }
 
-#bluetooth {
-    color: @gb_fg;
-}
-
 #bluetooth.off,
 #bluetooth.disabled,
 #bluetooth.no-controller {
@@ -236,7 +191,6 @@ tooltip label {
 }
 
 #clock {
-    font-size: 11px;
     font-weight: bold;
     color: @gb_yellow;
 }
@@ -259,25 +213,27 @@ tooltip label {
 }
 
 /* Breathing room between functional groups */
-#cpu {
-    margin-top: 6px;
-}
-
-#clock {
-    margin-top: 6px;
-}
-
+#cpu,
+#clock,
 #tray {
     margin-top: 6px;
 }
 
-/* Hover feedback only on modules with click actions */
+/* Hover feedback for the bottom cluster. Waybar sets the prelight state
+   on the event box's direct child: the label for text modules, or the
+   anonymous box for custom/power, whose label we reach from that box.
+   Pill geometry (including radius) comes from the cluster rule above. */
+#mpd:hover,
 #bluetooth:hover,
 #wireplumber:hover,
+#network:hover,
+#language:hover,
 #clock:hover,
-#custom-power:hover {
-    background-color: @gb_bg2;
-    border-radius: 0 6px 6px 0;
+#cpu:hover,
+#memory:hover,
+#systemd-failed-units:hover,
+box:hover > #custom-power {
+    background-color: @gb_bg3;
 }
 
 /* --- GTK menus (power + tray) ---
@@ -306,6 +262,13 @@ menu menuitem:disabled {
     color: @gb_gray;
 }
 
+/* Separators in tray / power menus (the power menu itself has none) */
+menu separator {
+    background-color: @gb_bg3;
+    min-height: 1px;
+    margin: 3px 6px;
+}
+
 /* --- Tray / power --- */
 #tray > .passive {
     -gtk-icon-effect: dim;
@@ -320,5 +283,7 @@ menu menuitem:disabled {
 #custom-power {
     color: @gb_orange;
     font-size: 14px;
-    padding: 8px 0 12px;
+    /* Same pill height as the cluster; margins keep the icon at the same
+       absolute position while lifting the pill off the bar's bottom edge. */
+    margin: 2px 5px 6px;
 }
