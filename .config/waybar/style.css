@@ -1,5 +1,18 @@
-/* Gruvbox palette matched to Hyprland appearance.lua:
-   active border #fabd2f -> #fe8019, rounding 10 */
+/* Gruvbox palette matched to Hyprland appearance.lua.
+   GTK3 has no var(); @define-color is its native mechanism. */
+@define-color gb_bg0    #1d2021;
+@define-color gb_bg1    #282828;
+@define-color gb_bg2    #32302f;
+@define-color gb_bg3    #3c3836;
+@define-color gb_fg     #ebdbb2;
+@define-color gb_gray   #928374;
+@define-color gb_dim    #665c54;
+@define-color gb_aqua   #8ec07c;
+@define-color gb_yellow #fabd2f;
+@define-color gb_orange #fe8019;
+@define-color gb_green  #b8bb26;
+@define-color gb_red    #fb4934;
+
 * {
     font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
     font-size: 12px;
@@ -8,22 +21,59 @@
     border-radius: 0;
 }
 
+/* Kill the theme's gradient/shadow paint and transitions on buttons.
+   The :hover/:active variants are needed because Adwaita's own state rules
+   otherwise outrank the bare `button` selector and paint a gradient that
+   cross-fades, which made workspace pills look like they were growing. */
+button {
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    transition: none;
+}
+
+button:hover,
+button:active {
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    transition: none;
+}
+
+/* No transition here on purpose: GTK inherits transition-property/duration
+   from this ancestor onto every child widget, which made workspace pills
+   animate their size when switching. The bar background never changes. */
 window#waybar {
-    background-color: #282828;
-    color: #ebdbb2;
-    border-radius: 0 0px 0px 0;
-    transition-property: background-color;
-    transition-duration: .5s;
+    background-color: @gb_bg1;
+    color: @gb_fg;
 }
 
 window#waybar.hidden {
     opacity: 0.2;
 }
 
+/* Second bar: the two workspace-corner fillets next to the 40px bar.
+   It is 10px wide and transparent except for the two corner arcs; the
+   radius matches Hyprland's decoration:rounding (10) and the bar colour
+   is @gb_bg1, so the fillets track the palette.
+   GTK3 drops a radial-gradient whose two stops share a position, hence
+   the 9px/10px band instead of transparent 10px / @gb_bg1 10px. */
+window#waybar.corners {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    background-image:
+        radial-gradient(circle 10px at 10px 10px, transparent 9px, @gb_bg1 10px),
+        radial-gradient(circle 10px at 10px 0px, transparent 9px, @gb_bg1 10px);
+    background-size: 10px 10px, 10px 10px;
+    background-position: 0 0, 0 100%;
+    background-repeat: no-repeat, no-repeat;
+}
+
 tooltip {
-    background-color: #1d2021;
-    color: #ebdbb2;
-    border: 1px solid #fabd2f;
+    background-color: @gb_bg0;
+    color: @gb_fg;
+    border: 1px solid @gb_yellow;
     border-radius: 10px;
 }
 
@@ -37,48 +87,66 @@ tooltip label {
 }
 
 #workspaces button {
-    padding: 1px 0;
-    margin: 1px 11px;
+    padding: 1px 11px;
+    margin: 1px 0;
     min-width: 18px;
     min-height: 18px;
     font-size: 8px;
-    color: #7c6f64;
+    color: @gb_aqua;
     background-color: transparent;
+    background-clip: content-box;
+    border-radius: 10px;
+    transition: none;
+}
+
+/* Persistent slot with no windows: dimmer than an occupied workspace */
+#workspaces button.empty {
+    color: @gb_dim;
+}
+
+/* Visible scratchpad (special:magic) */
+#workspaces button.special {
+    color: @gb_green;
+}
+
+/* Full 40px row highlight, flush to the screen edge */
+#workspaces button:hover {
+    background-color: @gb_bg3;
+    background-clip: border-box;
+    border-radius: 0 6px 6px 0;
+    color: @gb_yellow;
+}
+
+/* Orange numeral on a tinted pill; re-pins clip/radius over :hover */
+#workspaces button.active {
+    padding: 4px 6px;
+    margin: 2px 0;
+    min-width: 28px;
+    min-height: 32px;
+    font-size: 16px;
+    font-weight: bold;
+    color: @gb_orange;
+    background-color: alpha(@gb_orange, 0.16);
+    background-clip: content-box;
     border-radius: 10px;
 }
 
-#workspaces button:hover {
-    background-color: #3c3836;
-    color: #ebdbb2;
-}
-
-#workspaces button.active {
-    padding: 4px 0;
-    margin: 2px 6px;
-    min-width: 28px;
-    min-height: 32px;
-    background-color: #fabd2f;
-    color: #282828;
-    font-size: 16px;
-    font-weight: bold;
-}
-
 #workspaces button.urgent {
-    background-color: #fb4934;
-    color: #282828;
+    background-color: @gb_red;
+    color: @gb_bg1;
     animation: urgent-blink 1s ease-in-out infinite alternate;
 }
 
 @keyframes urgent-blink {
-    from { background-color: #fb4934; }
-    to   { background-color: #ebdbb2; }
+    from { background-color: @gb_red; }
+    to   { background-color: @gb_fg; }
 }
 
 /* --- Submap / focused window (middle) --- */
 #submap {
     padding: 6px 0;
     margin: 0 4px;
-    color: #b8bb26;
+    color: @gb_green;
     font-style: italic;
 }
 
@@ -86,7 +154,7 @@ tooltip label {
     min-width: 38px;
     padding: 8px 0;
     margin: 0;
-    color: #fabd2f;
+    color: @gb_yellow;
     font-size: 14px;
 }
 
@@ -94,100 +162,163 @@ tooltip label {
     margin: 0 9px;
 }
 
-window#waybar.empty #window {
-    background-color: transparent;
-}
-
 /* --- Bottom cluster: uniform 38px slots on one centerline --- */
 #mpd,
-#idle_inhibitor,
 #wireplumber,
 #network,
+#bluetooth,
 #language,
 #clock,
 #tray,
 #custom-power,
-#custom-sys,
 #cpu,
 #memory,
-#temperature {
+#systemd-failed-units {
     min-width: 38px;
     padding: 6px 0;
     margin: 0;
 }
 
 #mpd label,
-#idle_inhibitor label,
 #wireplumber label,
 #network label,
+#bluetooth label,
 #language label,
 #clock label,
 #custom-power label,
-#custom-sys label,
 #cpu label,
 #memory label,
-#temperature label {
+#systemd-failed-units label {
     min-width: 38px;
 }
 
+/* Two-line labels must stay within the 38px column */
+#cpu,
+#memory {
+    font-size: 11px;
+}
+
 #mpd {
-    color: #b8bb26;
+    color: @gb_green;
 }
 
-#mpd.paused {
-    color: #928374;
-}
-
+#mpd.paused,
 #mpd.disconnected {
-    color: #928374;
-}
-
-#idle_inhibitor {
-    margin-left: -3px;
+    color: @gb_gray;
 }
 
 #wireplumber.muted {
-    color: #fb4934;
+    color: @gb_red;
 }
 
 #network.disconnected {
-    color: #fb4934;
+    color: @gb_red;
+}
+
+#bluetooth {
+    color: @gb_fg;
+}
+
+#bluetooth.off,
+#bluetooth.disabled,
+#bluetooth.no-controller {
+    color: @gb_dim;
+}
+
+#bluetooth.connected {
+    color: @gb_green;
+}
+
+#bluetooth.discoverable,
+#bluetooth.discovering,
+#bluetooth.pairable {
+    color: @gb_yellow;
 }
 
 #clock {
     font-size: 11px;
     font-weight: bold;
-    color: #fabd2f;
+    color: @gb_yellow;
 }
 
-/* --- System drawer --- */
-#temperature.critical {
-    color: #fb4934;
+/* --- System stats (two independent rows) --- */
+#cpu.warning,
+#memory.warning {
+    color: @gb_yellow;
+}
+
+#cpu.critical,
+#memory.critical {
+    color: @gb_red;
+}
+
+/* Only visible when a systemd unit has failed */
+#systemd-failed-units {
+    color: @gb_red;
     font-weight: bold;
 }
 
-.sys-child {
-    background-color: #32302f;
+/* Breathing room between functional groups */
+#cpu {
+    margin-top: 6px;
+}
+
+#clock {
+    margin-top: 6px;
+}
+
+#tray {
+    margin-top: 6px;
+}
+
+/* Hover feedback only on modules with click actions */
+#bluetooth:hover,
+#wireplumber:hover,
+#clock:hover,
+#custom-power:hover {
+    background-color: @gb_bg2;
+    border-radius: 0 6px 6px 0;
+}
+
+/* --- GTK menus (power + tray) ---
+   Waybar registers this CSS provider for the entire screen, so these rules
+   also reach the libdbusmenu GtkMenu used by tray icons and the GtkMenu built
+   from power_menu.xml. */
+menu {
+    background-color: @gb_bg1;
+    color: @gb_fg;
+    border: 1px solid @gb_bg3;
     border-radius: 10px;
+    padding: 4px;
+}
+
+menu menuitem {
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+menu menuitem:hover {
+    background-color: @gb_bg3;
+    color: @gb_yellow;
+}
+
+menu menuitem:disabled {
+    color: @gb_gray;
 }
 
 /* --- Tray / power --- */
-#tray {
-    background-color: transparent;
-}
-
 #tray > .passive {
     -gtk-icon-effect: dim;
 }
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: #fb4934;
+    background-color: @gb_red;
     border-radius: 10px;
 }
 
 #custom-power {
-    color: #fe8019;
+    color: @gb_orange;
     font-size: 14px;
     padding: 8px 0 12px;
 }

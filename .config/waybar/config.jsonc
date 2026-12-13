@@ -1,4 +1,5 @@
 // -*- mode: jsonc -*-
+[
 {
     "position": "left",
     "width": 40,
@@ -16,7 +17,10 @@
         "mpd",
         "wireplumber",
         "network",
-        "group/system",
+        "bluetooth",
+        "cpu",
+        "memory",
+        "systemd-failed-units",
         "hyprland/language",
         "clock",
         "tray",
@@ -25,12 +29,18 @@
 
     "hyprland/workspaces": {
         "format": "{icon}",
+        "tooltip": false,
         "disable-scroll": true,
+        "show-special": true,
+        "special-visible-only": true,
+        // Array form is required: the integer form offsets by monitor ID
+        // (DP-1 is id 1, so "*": 10 created workspaces 11-20)
         "persistent-workspaces": {
-            "*": 10
+            "*": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         },
         "format-icons": {
             "default": "",
+            "special": "幽",
             "1": "一",
             "2": "二",
             "3": "三",
@@ -45,8 +55,7 @@
     },
 
     "hyprland/submap": {
-        "format": "{}",
-        "rotate": 90
+        "format": "{}"
     },
 
     "hyprland/window": {
@@ -103,42 +112,46 @@
         "tooltip-format": "{ifname} via {gwaddr}"
     },
 
-    "group/system": {
-        "orientation": "inherit",
-        "drawer": {
-            "transition-duration": 500,
-            "children-class": "sys-child",
-            "transition-left-to-right": false
-        },
-        "modules": [
-            "custom/sys",
-            "cpu",
-            "memory",
-            "temperature"
-        ]
+    "bluetooth": {
+        "format": "",
+        "format-disabled": "",
+        "format-off": "",
+        "format-on": "",
+        "format-connected": "",
+        "tooltip-format": "{controller_alias}\nBluetooth on · no devices",
+        "tooltip-format-connected": "{controller_alias}\n{num_connections} connected\n\n{device_enumerate}",
+        "tooltip-format-off": "Bluetooth off",
+        "tooltip-format-disabled": "Bluetooth unavailable",
+        "tooltip-format-no-controller": "No Bluetooth controller",
+        "tooltip-format-enumerate-connected": "{device_alias}  {device_address}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
+        "on-click": "kitty -e bluetui",
+        "on-click-right": "rfkill toggle bluetooth"
     },
-    // Icon-only drawer leader; the numeric cpu/memory/temperature
-    // modules are revealed on expansion (rotated to fit the column)
-    "custom/sys": {
-        "format": "",
+
+    "cpu": {
+        "format": "<span foreground='#928374'>CPU</span>\n{usage}%",
+        "justify": "center",
+        "interval": 5,
+        "states": {
+            "warning": 70,
+            "critical": 90
+        },
         "tooltip": false
     },
-    "cpu": {
-        "format": "{usage}%",
-        "rotate": 90,
-        "tooltip-format": "CPU {usage}%\n{avg_frequency} GHz"
-    },
     "memory": {
-        "format": "{percentage}%",
-        "rotate": 90,
-        "tooltip-format": "{used} GiB / {total} GiB ({percentage}%)"
+        "format": "<span foreground='#928374'>RAM</span>\n{percentage}%",
+        "justify": "center",
+        "interval": 5,
+        "states": {
+            "warning": 70,
+            "critical": 90
+        },
+        "tooltip": false
     },
-    "temperature": {
-        "critical-threshold": 80,
-        "format": "{temperatureC}°C",
-        "format-critical": "{temperatureC}°C",
-        "rotate": 90,
-        "tooltip-format": "{temperatureC}°C"
+    "systemd-failed-units": {
+        "hide-on-ok": true,
+        "format": "󰅚 {nr_failed}"
     },
 
     "hyprland/language": {
@@ -152,13 +165,19 @@
     "clock": {
         "justify": "center",
         "format": "{:%H\n%M}",
-        "format-alt": "{:%d %b\n%Y}",
+        "format-alt": "{:%a\n%d/%m}",
         "on-click": "mode",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "format": {
+                "months": "<b>{}</b>",
+                "today": "<span foreground='#fe8019'><b><u>{}</u></b></span>"
+            }
+        }
     },
 
     "tray": {
-        "icon-size": 14,
+        "icon-size": 16,
         "spacing": 4
     },
 
@@ -174,4 +193,20 @@
             "logout": "uwsm stop"
         }
     }
+},
+{
+    // Companion bar that draws the two workspace-corner fillets at the
+    // right edge of the main bar. Hyprland anchors it to the usable area,
+    // so margin-left 0 puts it immediately right of the 40px bar.
+    "name": "corners",
+    "position": "left",
+    "layer": "bottom",
+    "width": 10,
+    "margin-left": 0,
+    "exclusive": false,
+    "passthrough": true,
+    "modules-left": [],
+    "modules-center": [],
+    "modules-right": []
 }
+]
