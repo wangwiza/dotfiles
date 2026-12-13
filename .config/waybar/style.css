@@ -14,7 +14,7 @@
 
 * {
     font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
-    font-size: 12px;
+    font-size: 13px;
     min-height: 0;
     border: none;
     border-radius: 0;
@@ -80,10 +80,10 @@ tooltip label {
 
 #workspaces button {
     padding: 0;
-    margin: 2px 5px;
-    min-width: 30px;
+    margin: 2px 2px;
+    min-width: 36px;
     min-height: 32px;
-    font-size: 16px;
+    font-size: 18px;
     color: @gb_aqua;
     background-color: transparent;
     border-radius: 10px;
@@ -138,23 +138,24 @@ tooltip label {
     margin: 0 9px;
 }
 
-/* --- Bottom cluster: one 30px inset pill per module.
-   30px + 5px each side = the full 40px bar width. `.module` is the
+/* --- Bottom cluster: one 36px inset pill per module.
+   36px + 2px each side = the full 40px bar width. `.module` is the
    widget carrying the module name: the label for text modules, the
    box for tray/icon modules. Privacy's box has the name but no class. --- */
 .modules-right .module,
 #privacy {
-    min-width: 30px;
+    min-width: 36px;
     padding: 6px 0;
-    margin: 0 5px;
+    margin: 0 2px;
     border-radius: 10px;
 }
 
-/* Two-line labels must stay within the 30px pill */
+/* Two-line labels must stay within the 36px pill: at 13px a full
+   "100%" is 4 mono advances x 0.6em = 31.2px. */
 #cpu,
 #memory,
 #clock {
-    font-size: 11px;
+    font-size: 13px;
 }
 
 #mpd {
@@ -164,6 +165,16 @@ tooltip label {
 #mpd.paused,
 #mpd.disconnected {
     color: @gb_gray;
+}
+
+/* Privacy indicators: mic live is the danger signal, screenshare is notice.
+   Colour only, so the cluster geometry stays static. */
+#privacy-item.audio-in {
+    color: @gb_red;
+}
+
+#privacy-item.screenshare {
+    color: @gb_yellow;
 }
 
 #wireplumber.muted {
@@ -206,10 +217,23 @@ tooltip label {
     color: @gb_red;
 }
 
-/* Only visible when a systemd unit has failed */
+/* Only visible when a systemd unit has failed. Colour-only blink
+   (like workspace urgent): background/colour, never size. */
 #systemd-failed-units {
     color: @gb_red;
     font-weight: bold;
+    animation: failed-blink 1s ease-in-out infinite alternate;
+}
+
+@keyframes failed-blink {
+    from { background-color: @gb_red; color: @gb_bg1; }
+    to   { background-color: transparent; color: @gb_red; }
+}
+
+/* Updates pending: attention, not error — red stays reserved for
+   failures and a live microphone. */
+#custom-updates {
+    color: @gb_yellow;
 }
 
 /* Breathing room between functional groups */
@@ -231,6 +255,7 @@ tooltip label {
 #clock:hover,
 #cpu:hover,
 #memory:hover,
+#custom-updates:hover,
 #systemd-failed-units:hover,
 box:hover > #custom-power {
     background-color: @gb_bg3;
@@ -282,8 +307,8 @@ menu separator {
 
 #custom-power {
     color: @gb_orange;
-    font-size: 14px;
+    font-size: 16px;
     /* Same pill height as the cluster; margins keep the icon at the same
        absolute position while lifting the pill off the bar's bottom edge. */
-    margin: 2px 5px 6px;
+    margin: 2px 2px 6px;
 }

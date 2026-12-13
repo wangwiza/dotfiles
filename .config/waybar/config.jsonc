@@ -21,6 +21,7 @@
         "privacy",
         "cpu",
         "memory",
+        "custom/updates",
         "systemd-failed-units",
         "hyprland/language",
         "clock",
@@ -129,7 +130,8 @@
         // No slide-in: keep the cluster geometry static
         "transition-duration": 0,
         "modules": [
-            { "type": "screenshare", "tooltip": true }
+            { "type": "screenshare", "tooltip": true },
+            { "type": "audio-in", "tooltip": true }
         ]
     },
 
@@ -160,7 +162,21 @@
     "systemd-failed-units": {
         "hide-on-ok": true,
         "format": "󰅚 {nr_failed}",
-        "on-click": "uwsm app -- kitty --hold -e systemctl --failed"
+        "format-ok": "",
+        "tooltip-format": "{nr_failed} failed — system {nr_failed_system} · user {nr_failed_user}",
+        "on-click": "uwsm app -- kitty --hold -e systemctl --failed",
+        "on-click-right": "uwsm app -- kitty --hold -e systemctl --user --failed"
+    },
+    "custom/updates": {
+        "exec": "$HOME/.config/waybar/scripts/updates.sh",
+        "interval": 3600,
+        "return-type": "json",
+        "hide-empty-text": true,
+        "signal": 8,
+        "format": "{text}",
+        "tooltip": true,
+        "on-click": "uwsm app -- kitty --hold -e yay -Syu",
+        "on-click-right": "pkill -RTMIN+8 waybar"
     },
 
     "hyprland/language": {
