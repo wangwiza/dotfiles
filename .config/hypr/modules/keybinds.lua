@@ -58,6 +58,13 @@ hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
 
+-- Apex 7 button under the volume wheel: firmware emits play/pause on a single
+-- click, next on a double click, and prev on a triple click (keycodes 164/163/165).
+-- rmpc talks directly to MPD over its socket; no running rmpc instance needed.
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("rmpc togglepause"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("rmpc next"),        { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("rmpc prev"),        { locked = true })
+
 
 -- Region: clipboard only
 hl.bind("Print", hl.dsp.exec_cmd(
