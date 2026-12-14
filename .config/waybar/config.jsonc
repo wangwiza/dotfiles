@@ -19,13 +19,11 @@
         "network",
         "bluetooth",
         "privacy",
-        "cpu",
-        "memory",
         "custom/updates",
         "systemd-failed-units",
         "hyprland/language",
         "clock",
-        "tray",
+        "group/tray-expander",
         "custom/power"
     ],
 
@@ -135,30 +133,6 @@
         ]
     },
 
-    "cpu": {
-        "format": "<span foreground='#928374'>CPU</span>\n{usage}%",
-        "justify": "center",
-        "interval": 5,
-        "states": {
-            "warning": 70,
-            "critical": 90
-        },
-        "tooltip": true,
-        "tooltip-format": "load {load1:.2f} · {load5:.2f} · {load15:.2f}\n{avg_frequency:.2f} GHz avg · {max_frequency:.2f} GHz max",
-        "on-click": "uwsm app -- kitty -e btop"
-    },
-    "memory": {
-        "format": "<span foreground='#928374'>RAM</span>\n{percentage}%",
-        "justify": "center",
-        "interval": 5,
-        "states": {
-            "warning": 70,
-            "critical": 90
-        },
-        "tooltip": true,
-        "tooltip-format": "{used:.1f} / {total:.1f} GiB used\nswap {swapUsed:.1f} / {swapTotal:.1f} GiB ({swapPercentage}%)",
-        "on-click": "uwsm app -- kitty -e btop"
-    },
     "systemd-failed-units": {
         "hide-on-ok": true,
         "format": "󰅚 {nr_failed}",
@@ -190,7 +164,7 @@
 
     "clock": {
         "justify": "center",
-        "format": "{:%H\n..\n%M}",
+        "format": "{:%H\n<span foreground='#928374' size='8000' rise='-7000' line_height='0.025'>••</span>\n%M}",
         "tooltip-format": "<tt><small>{calendar}</small></tt>",
         "calendar": {
             "on-scroll": 1,
@@ -213,6 +187,29 @@
         "spacing": 4,
         "show-passive-items": true,
         "ignore-list": []
+    },
+
+    // Tray icons (Discord, Nicotine, ...) live in a click-to-reveal drawer
+    // so persistent tray apps don't permanently occupy space above power.
+    // Instant transition (0) matches the no-animation policy in style.css;
+    // otherwise the drawer pushing siblings up would slide/reflow.
+    "group/tray-expander": {
+        "orientation": "vertical",
+        "drawer": {
+            "transition-duration": 0,
+            "click-to-reveal": false,
+            "reveal-delay": 300,
+            "empty-if-drawer-empty": true
+        },
+        "modules": [
+            "custom/tray-expand",
+            "tray"
+        ]
+    },
+
+    "custom/tray-expand": {
+        "format": "",
+        "tooltip": false
     },
 
     "custom/power": {

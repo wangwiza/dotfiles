@@ -143,17 +143,14 @@ tooltip label {
    widget carrying the module name: the label for text modules, the
    box for tray/icon modules. Privacy's box has the name but no class. --- */
 .modules-right .module,
-#privacy {
+#privacy,
+#tray-expander {
     min-width: 36px;
     padding: 6px 0;
     margin: 0 2px;
     border-radius: 10px;
 }
 
-/* Two-line labels must stay within the 36px pill: at 13px a full
-   "100%" is 4 mono advances x 0.6em = 31.2px. */
-#cpu,
-#memory,
 #clock {
     font-size: 13px;
 }
@@ -206,17 +203,6 @@ tooltip label {
     color: @gb_yellow;
 }
 
-/* --- System stats (two independent rows) --- */
-#cpu.warning,
-#memory.warning {
-    color: @gb_yellow;
-}
-
-#cpu.critical,
-#memory.critical {
-    color: @gb_red;
-}
-
 /* Only visible when a systemd unit has failed. Colour-only blink
    (like workspace urgent): background/colour, never size. */
 #systemd-failed-units {
@@ -237,7 +223,6 @@ tooltip label {
 }
 
 /* Breathing room between functional groups */
-#cpu,
 #clock,
 #tray {
     margin-top: 6px;
@@ -253,8 +238,7 @@ tooltip label {
 #network:hover,
 #language:hover,
 #clock:hover,
-#cpu:hover,
-#memory:hover,
+#tray-expander:hover,
 #custom-updates:hover,
 #systemd-failed-units:hover,
 box:hover > #custom-power {
@@ -295,6 +279,30 @@ menu separator {
 }
 
 /* --- Tray / power --- */
+
+/* Tray drawer leader (chevron): dim when collapsed, bright when open.
+   The group itself carries .expanded while the drawer is revealed. */
+#custom-tray-expand {
+    color: @gb_gray;
+}
+
+#tray-expander.expanded #custom-tray-expand {
+    color: @gb_fg;
+}
+
+/* No tray items at all: hide the whole drawer, leader included
+   (the group gets .empty via empty-if-drawer-empty in config). */
+#tray-expander.empty,
+#tray-expander.empty * {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+    font-size: 0;
+    opacity: 0;
+}
+
 #tray > .passive {
     -gtk-icon-effect: dim;
 }
