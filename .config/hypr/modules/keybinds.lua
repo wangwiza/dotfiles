@@ -1,12 +1,12 @@
 -- modules/keybinds.lua
 
 -- Set programs that you use
-local terminal    = "kitty"
-local fileManager = "kitty -e yazi"
+local terminal    = "foot"
+local fileManager = "foot -e yazi"
 local menu = 'rofi -show run'
 local clipboardHistory = 'cliphist list | rofi -dmenu -display-columns 2 | cliphist decode | wl-copy'
 local browser = "librewolf"
-local music   = "kitty --title rmpc -e rmpc"
+local music   = "foot --title=rmpc -e rmpc"
 
 ---------------------
 ---- KEYBINDINGS ----

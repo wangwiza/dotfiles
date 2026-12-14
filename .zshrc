@@ -85,3 +85,24 @@ eval "$(starship init zsh)"
 eval "$(zoxide init zsh)"
 
 eval "$(atuin init zsh)"
+
+# foot shell integration: OSC 7 (cwd) + OSC 133 (prompt/command marks)
+autoload -Uz add-zsh-hook
+_foot_precmd() {
+    local ret=$?
+    if [[ -n $_foot_cmd_running ]]; then
+        unset _foot_cmd_running
+        printf '\e]133;D%s\e\\' "$ret"
+    fi
+    printf '\e]133;A\e\\'
+    printf '\e]7;file://%s%s\e\\' "$HOST" "$PWD"
+    return $ret
+}
+_foot_preexec() {
+    _foot_cmd_running=1
+    printf '\e]133;C\e\\'
+}
+add-zsh-hook precmd _foot_precmd
+add-zsh-hook preexec _foot_preexec
+# Run first so $? is the command's status, not a later hook's (e.g. starship's)
+precmd_functions=(_foot_precmd ${precmd_functions:#_foot_precmd})
