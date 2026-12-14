@@ -160,6 +160,7 @@ tooltip label {
 }
 
 #mpd.paused,
+#mpd.stopped,
 #mpd.disconnected {
     color: @gb_gray;
 }
