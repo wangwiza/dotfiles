@@ -8,8 +8,8 @@ asciify_paths: no
 artist_credit: yes
 
 import:
-    copy: yes
-    move: no
+    copy: no
+    move: yes
     write: yes
     resume: ask
     quiet: no
@@ -59,7 +59,7 @@ embedart:
     maxwidth: 1200
 
 lyrics:
-    auto: yes
+    auto: no
 
 lastgenre:
     auto: yes
