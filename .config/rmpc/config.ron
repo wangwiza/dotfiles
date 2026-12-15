@@ -8,7 +8,7 @@
     cache_dir: None,
     lyrics_dir: "~/music/library",
     enable_lyrics_hot_reload: true,
-    on_song_change: ["~/.config/rmpc/embedded-lyrics"],
+    on_song_change: ["~/.config/rmpc/lrclib-lyrics"],
     volume_step: 5,
     max_fps: 30,
     scrolloff: 0,
@@ -37,6 +37,18 @@
         disabled_protocols: ["http://", "https://"],
         vertical_align: Center,
         horizontal_align: Center,
+    ),
+    cava: (
+        framerate: 60,
+        autosens: true,
+        sensitivity: 100,
+        input: (
+            method: Fifo,
+            source: "/tmp/mpd.fifo",
+            sample_rate: 44100,
+            channels: 2,
+            sample_bits: 16,
+        ),
     ),
     keybinds: (
         global: {
@@ -160,28 +172,35 @@
         album_date_tags: [Date],
     ),
     tabs: [
-        (name: "Home", pane: Split(direction: Horizontal, panes: [
-            (size: "65%", borders: "NONE", pane: Split(direction: Vertical, panes: [
-                (size: "3", borders: "ALL", border_symbols: Rounded , pane: Pane(QueueHeader())),
-                (size: "100%", borders: "ALL", border_symbols: Rounded ,pane: Pane(Queue)),
-            ])),
-            (size: "35%", borders: "NONE", border_symbols: Rounded ,pane: Split(direction: Vertical, panes: [
-                (size: "0.47r", borders: "TOP | RIGHT | LEFT",
-                    border_symbols: Rounded,
+        (name: "Home", pane: Split(direction: Vertical, panes: [
+            // Top: queue, album art, lyrics
+            (size: "50%", borders: "NONE", pane: Split(direction: Horizontal, panes: [
+                // Left: queue
+                (size: "35%", borders: "NONE", pane: Split(direction: Vertical, panes: [
+                    (size: "3", borders: "ALL", border_symbols: Rounded, pane: Pane(QueueHeader())),
+                    (size: "100%", borders: "ALL", border_symbols: Rounded, pane: Pane(Queue)),
+                ])),
+                // Middle: album art
+                (size: "30%", borders: "ALL", border_symbols: Rounded,
                     pane: Pane(AlbumArt)
                 ),
-                (size: "100%", borders: "ALL",
-                    border_symbols: Library("rounded_collapsed_top"),
-                    border_title: [
-                        (kind: Text("┐"), style: (fg: "#928374")),
-                        (kind: Text("Lyrics"), style: (fg: "#928374")),
-                        (kind: Text("┌"), style: (fg: "#928374")),
-                    ],
-                    border_title_position: Top,
-                    border_title_alignment: Right,
-                    pane: Pane(Lyrics)
-                ),
+                // Right: synced lyrics
+                (size: "35%", borders: "NONE", pane: Split(direction: Vertical, panes: [
+                    (size: "100%", borders: "ALL",
+                        border_symbols: Rounded,
+                        border_title: [
+                            (kind: Text("┐"), style: (fg: "#928374")),
+                            (kind: Text("Lyrics"), style: (fg: "#928374")),
+                            (kind: Text("┌"), style: (fg: "#928374")),
+                        ],
+                        border_title_position: Top,
+                        border_title_alignment: Right,
+                        pane: Pane(Lyrics)
+                    ),
+                ])),
             ])),
+            // Bottom: cava visualiser
+            (size: "50%", borders: "ALL", border_symbols: Rounded, pane: Pane(Cava)),
         ])),
         (name: "Directories", pane: Split(direction: Horizontal,panes: [
             (size: "100%", borders: "ALL", border_symbols: Rounded, pane: Pane(Directories)),

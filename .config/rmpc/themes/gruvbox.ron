@@ -344,6 +344,18 @@
             ], align: Right))),
         ]),
     },
+    cava: (
+        bar_symbols: ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'],
+        bar_width: 1,
+        bar_spacing: 1,
+        bg_color: "reset",
+        bar_color: Gradient({
+            0:   "#458588",
+            33:  "#83a598",
+            67:  "#b8bb26",
+            100: "#fabd2f",
+        }),
+    ),
     lyrics:(
         timestamp: false,
         alignment: Center,

@@ -1,0 +1,176 @@
+#!/bin/sh
+
+LRCLIB_INSTANCE="https://lrclib.net"
+
+[ "${HAS_LRC:-}" = "false" ] || exit 0
+[ -n "${LRC_FILE:-}" ] || exit 0
+case "$LRC_FILE" in
+    "$HOME/music/library/"*.lrc) ;;
+    *) exit 0 ;;
+esac
+
+umask 077
+
+rmpc_status() {
+    [ -n "${PID:-}" ] || return 0
+    rmpc remote --pid "$PID" status "$1" --level "$2" >/dev/null 2>&1 || true
+}
+
+clean() { printf '%s' "$1" | tr -d '[]\r\n' | LC_ALL=C tr -d '\000-\010\013-\037\177'; }
+artist="$(clean "${ARTIST:-}")"
+title="$(clean "${TITLE:-}")"
+album="$(clean "${ALBUM:-}")"
+
+# Locate the audio file to get its real duration. Used to avoid LRCLIB
+# matching a shortened clip/remix or an unrelated record with the same name.
+AUDIO=""
+if [ -n "${FILE:-}" ]; then
+    case "$FILE" in
+        /*) AUDIO="$FILE" ;;
+        *) AUDIO="$HOME/music/library/$FILE" ;;
+    esac
+fi
+if [ ! -f "$AUDIO" ]; then
+    base="${LRC_FILE%.lrc}"
+    for ext in flac mp3 m4a ogg opus wav aiff; do
+        if [ -f "$base.$ext" ]; then
+            AUDIO="$base.$ext"
+            break
+        fi
+    done
+fi
+
+duration=""
+if [ -f "$AUDIO" ] && command -v ffprobe >/dev/null 2>&1; then
+    d="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$AUDIO" 2>/dev/null)"
+    duration="$(printf '%s' "$d" | awk '{ if ($1 + 0 > 0) printf "%.0f", $1 }')"
+fi
+
+has_timestamp() {
+    printf '%s\n' "$1" | grep -Eq '^\[[0-9]+:[0-9]{2}([.:][0-9]+)?\]'
+}
+
+duration_ok() {
+    [ -z "$duration" ] && return 0
+    [ -n "$1" ] || return 1
+    awk -v a="$duration" -v b="$1" 'BEGIN { d = a - b; if (d < 0) d = -d; exit !(d <= 2) }'
+}
+
+candidate_lyrics() {
+    printf '%s' "$1" | jq -r 'if type == "object" then (.syncedLyrics // empty) else empty end' 2>/dev/null
+}
+
+candidate_duration() {
+    printf '%s' "$1" | jq -r 'if type == "object" then (.duration // empty) else empty end' 2>/dev/null
+}
+
+LYRICS=""
+
+# 1. Exact signature lookup, including duration when available.
+if [ -n "$duration" ]; then
+    response="$(curl -q -sSfG \
+        --proto '=https' --proto-redir '=https' --tlsv1.2 \
+        --connect-timeout 5 --max-time 15 --max-filesize 262144 \
+        -A 'rmpc-lyrics-hook' \
+        -H 'Lrclib-Client: rmpc' \
+        --data-urlencode "artist_name=$artist" \
+        --data-urlencode "track_name=$title" \
+        --data-urlencode "album_name=$album" \
+        --data-urlencode "duration=$duration" \
+        "$LRCLIB_INSTANCE/api/get" 2>/dev/null)" || response=""
+
+    if [ -n "$response" ]; then
+        cand="$(candidate_lyrics "$response")"
+        cand_dur="$(candidate_duration "$response")"
+        if [ -n "$cand" ] && [ "$cand" != "null" ] && has_timestamp "$cand" && duration_ok "$cand_dur"; then
+            LYRICS="$cand"
+        fi
+    fi
+fi
+
+# 2. Fallback: search and rank candidates by metadata exactness, duration,
+#    and line-level timestamp density. This skips wrong-duration records.
+if [ -z "$LYRICS" ]; then
+    search_json="$(curl -q -sSfG \
+        --proto '=https' --proto-redir '=https' --tlsv1.2 \
+        --connect-timeout 5 --max-time 15 --max-filesize 262144 \
+        -A 'rmpc-lyrics-hook' \
+        -H 'Lrclib-Client: rmpc' \
+        --data-urlencode "track_name=$title" \
+        --data-urlencode "artist_name=$artist" \
+        "$LRCLIB_INSTANCE/api/search" 2>/dev/null)" || search_json=""
+
+    if ! printf '%s' "$search_json" | jq -e 'type == "array" and length > 0' >/dev/null 2>&1; then
+        search_json="$(curl -q -sSfG \
+            --proto '=https' --proto-redir '=https' --tlsv1.2 \
+            --connect-timeout 5 --max-time 15 --max-filesize 262144 \
+            -A 'rmpc-lyrics-hook' \
+            -H 'Lrclib-Client: rmpc' \
+            --data-urlencode "q=$artist $title" \
+            "$LRCLIB_INSTANCE/api/search" 2>/dev/null)" || search_json=""
+    fi
+
+    if printf '%s' "$search_json" | jq -e 'type == "array" and length > 0' >/dev/null 2>&1; then
+        candidate="$(printf '%s' "$search_json" | jq -c \
+            --arg album "$album" \
+            --arg title "$title" \
+            --arg artist "$artist" \
+            --arg duration "$duration" '
+            def norm: ascii_downcase | gsub("^\\s+|\\s+$"; "");
+            def diff($a; $b): ($a - $b) | if . < 0 then -. else . end;
+            ($duration | if . == "" then null else tonumber end) as $dur
+            | (if type == "array" then . else [] end)
+            | map(select(
+                (.syncedLyrics // "") as $s
+                | ($s | type == "string") and ($s | test("\\[[0-9]+:[0-9]{2}([.:][0-9]+)?\\]"))
+                and ((.duration // null) != null)
+            ))
+            | (if $dur != null then map(select(diff(.duration; $dur) <= 2)) else . end)
+            | sort_by(
+                (if ((.trackName // "") | norm) == ($title | norm) then 0 else 1 end),
+                (if ((.albumName // "") | norm) == ($album | norm) then 0 else 1 end),
+                (if ((.artistName // "") | norm) == ($artist | norm) then 0 else 1 end),
+                (if $dur != null then diff(.duration; $dur) else 0 end),
+                (0 - (((.syncedLyrics // "") | split("\n") | map(select(test("^\\[[0-9]+:[0-9]{2}"))) | length)))
+            )
+            | .[0] // empty
+        ' 2>/dev/null)" || candidate=""
+
+        if [ -n "$candidate" ]; then
+            LYRICS="$(candidate_lyrics "$candidate")"
+        fi
+    fi
+fi
+
+if [ -z "$LYRICS" ] || [ "$LYRICS" = "null" ]; then
+    rmpc_status "Lyrics for $artist - $title not found" warn
+    exit 0
+fi
+
+[ "${#LYRICS}" -le 262144 ] || exit 1
+
+if ! has_timestamp "$LYRICS"; then
+    rmpc_status "No synced lyrics for $artist - $title" warn
+    exit 0
+fi
+
+dir="$(dirname "$LRC_FILE")"
+mkdir -p "$dir" || exit 1
+TMP="$(mktemp "$dir/.lrc.XXXXXX")" || exit 1
+trap 'rm -f "$TMP"' EXIT INT TERM
+
+{
+    printf '[ar:%s]\n' "$artist"
+    printf '[al:%s]\n' "$album"
+    printf '[ti:%s]\n' "$title"
+    printf '%s\n' "$LYRICS" | LC_ALL=C tr -d '\000-\010\013-\037\177' \
+        | sed -E '/^\[(ar|al|ti):/Id; s/^(\[[0-9]+:[0-9]{2}([.:][0-9]+)?\])[[:blank:]]+/\1/'
+} >"$TMP" || exit 1
+
+mv -f -- "$TMP" "$LRC_FILE" || exit 1
+trap - EXIT INT TERM
+
+if [ -n "${PID:-}" ]; then
+    rmpc remote --pid "$PID" indexlrc --path "$LRC_FILE" >/dev/null 2>&1 || true
+fi
+rmpc_status "Downloaded lyrics for $artist - $title" info
