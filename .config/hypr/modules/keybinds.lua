@@ -6,10 +6,10 @@ local fileManager = "foot -e yazi"
 local menu        = "rofi -show run"
 local clipboardHistory = 'cliphist list | rofi -dmenu -display-columns 2 | cliphist decode | wl-copy'
 local browser = "librewolf"
+local email = "thunderbird"
 local music   = "foot --title=rmpc -e rmpc"
 local powerMenu = "~/.config/rofi/powermenu.sh"
 local cheatsheet = "~/.config/hypr/scripts/cheatsheet.sh"
-local emojiPicker = "~/.config/hypr/scripts/emoji.sh"
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -25,6 +25,7 @@ hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd(menu), { description = "Applicat
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd("uwsm app -- " .. fileManager), { description = "File manager (yazi)" })
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("uwsm app -- " .. browser), { description = "Browser (librewolf)" })
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd("uwsm app -- " .. music), { description = "Music (rmpc)" })
+hl.bind(mainMod .. " + T",      hl.dsp.exec_cmd("uwsm app -- " .. email), { description = "Email (thunderbird)"})
 hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd(clipboardHistory), { description = "Clipboard history" })
 
 -- Window state
@@ -83,7 +84,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, descr
 
 -- Utilities
 hl.bind(mainMod .. " + slash",  hl.dsp.exec_cmd(cheatsheet), { description = "Keybind cheatsheet" })
-hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(emojiPicker), { description = "Emoji picker" })
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("rofimoji --action type"), { description = "Emoji picker" })
 
 -- Session
 hl.bind(mainMod .. " + Escape",  hl.dsp.exec_cmd(powerMenu), { description = "Session menu (power menu)" })
