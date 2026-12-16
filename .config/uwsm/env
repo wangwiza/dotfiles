@@ -4,3 +4,8 @@
 # apps). Mirrors the shell export in ~/.zshrc, which scoped apps launched
 # from binds/launcher do not inherit.
 export MPD_HOST="$XDG_RUNTIME_DIR/mpd/socket"
+
+# Base nvim, not nvchad: "v" is only a zsh alias, and consumers such as
+# yazi exec $EDITOR directly without a shell.
+export EDITOR=nvim
+export VISUAL=nvim

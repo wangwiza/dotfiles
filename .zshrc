@@ -60,8 +60,8 @@ fi
 
 # nvim
 alias v='NVIM_APPNAME=nvchad nvim'
-export EDITOR=v
-export VISUAL=v
+export EDITOR=nvim
+export VISUAL=nvim
 
 # manual plugins
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
