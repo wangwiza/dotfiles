@@ -1,0 +1,21 @@
+[Default Applications]
+x-scheme-handler/mailto=userapp-Thunderbird-57JWY3.desktop
+x-scheme-handler/mid=userapp-Thunderbird-57JWY3.desktop
+message/rfc822=userapp-Thunderbird-57JWY3.desktop
+x-scheme-handler/net.thunderbird=userapp-Thunderbird-VXWSY3.desktop
+text/html=librewolf.desktop
+x-scheme-handler/http=librewolf.desktop
+x-scheme-handler/https=librewolf.desktop
+x-scheme-handler/about=librewolf.desktop
+x-scheme-handler/unknown=librewolf.desktop
+application/pdf=librewolf.desktop
+inode/directory=foot-yazi.desktop
+application/x-sh=foot-nvim.desktop
+application/x-shellscript=foot-nvim.desktop
+x-scheme-handler/ssh=foot-ssh.desktop
+
+[Added Associations]
+x-scheme-handler/mailto=userapp-Thunderbird-57JWY3.desktop;
+x-scheme-handler/mid=userapp-Thunderbird-57JWY3.desktop;
+message/rfc822=userapp-Thunderbird-57JWY3.desktop;
+x-scheme-handler/net.thunderbird=userapp-Thunderbird-VXWSY3.desktop;

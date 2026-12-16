@@ -102,7 +102,7 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%) via {gwaddr}",
         "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr} via {gwaddr}",
         "tooltip-format": "{ifname} via {gwaddr}",
-        "on-click": "uwsm app -- kitty -e nmtui"
+        "on-click": "uwsm app -- foot -e nmtui"
     },
 
     "bluetooth": {
@@ -118,7 +118,7 @@
         "tooltip-format-no-controller": "No Bluetooth controller",
         "tooltip-format-enumerate-connected": "{device_alias}  {device_address}",
         "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
-        "on-click": "uwsm app -- kitty -e bluetui",
+        "on-click": "uwsm app -- foot -e bluetui",
         "on-click-right": "rfkill toggle bluetooth"
     },
 
@@ -138,8 +138,8 @@
         "format": "󰅚 {nr_failed}",
         "format-ok": "",
         "tooltip-format": "{nr_failed} failed — system {nr_failed_system} · user {nr_failed_user}",
-        "on-click": "uwsm app -- kitty --hold -e systemctl --failed",
-        "on-click-right": "uwsm app -- kitty --hold -e systemctl --user --failed"
+        "on-click": "uwsm app -- foot --hold -e systemctl --failed",
+        "on-click-right": "uwsm app -- foot --hold -e systemctl --user --failed"
     },
     "custom/updates": {
         "exec": "$HOME/.config/waybar/scripts/updates.sh",
@@ -149,7 +149,7 @@
         "signal": 8,
         "format": "{text}",
         "tooltip": true,
-        "on-click": "uwsm app -- kitty --hold -e yay -Syu",
+        "on-click": "uwsm app -- foot --hold -e yay -Syu",
         "on-click-right": "pkill -RTMIN+8 waybar"
     },
 
