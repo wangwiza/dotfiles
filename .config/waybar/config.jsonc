@@ -1,36 +1,37 @@
 // -*- mode: jsonc -*-
 [
 {
-    "position": "left",
-    "width": 40,
+    "position": "top",
+    "height": 26,
     "spacing": 4,
 
-    // In a vertical bar: left = top, center = middle, right = bottom
+    // Thin top bar: workspaces (shown as their window's app icon) sit left;
+    // the status modules sit at the right edge.
     "modules-left": [
         "hyprland/workspaces",
         "hyprland/submap"
     ],
     "modules-center": [
-        "hyprland/window"
+        "mpd"
     ],
     "modules-right": [
-        "mpd",
+        "custom/updates",
+        "systemd-failed-units",
+        "privacy",
+        "tray",
+        "hyprland/language",
         "wireplumber",
         "network",
         "bluetooth",
-        "privacy",
-        "custom/updates",
-        "systemd-failed-units",
-        "hyprland/language",
-        "clock",
-        "group/tray-expander",
-        "custom/power"
+        "clock"
     ],
 
+    // Each workspace shows the app icon of its window (capped to one); empty
+    // persistent slots fall back to a dot via the `empty` icon.
     "hyprland/workspaces": {
-        "format": "{icon}",
-        "tooltip": false,
-        "disable-scroll": true,
+        "format": "{icon}{windows}",
+        "format-window-separator": " ",
+        "tooltip": true,
         "show-special": true,
         "special-visible-only": true,
         // Array form is required: the integer form offsets by monitor ID
@@ -39,18 +40,17 @@
             "*": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         },
         "format-icons": {
-            "default": "",
-            "special": "幽",
-            "1": "一",
-            "2": "二",
-            "3": "三",
-            "4": "四",
-            "5": "五",
-            "6": "六",
-            "7": "七",
-            "8": "八",
-            "9": "九",
-            "10": "十"
+            "default": "",
+            "empty": "•",
+            "special": "幽"
+        },
+        "workspace-taskbar": {
+            "enable": true,
+            "icon-size": 14,
+            "max-icons": 1,
+            "update-active-window": true,
+            "active-window-position": "first",
+            "on-click-window": "hyprctl dispatch focuswindow address:{address}"
         }
     },
 
@@ -58,25 +58,20 @@
         "format": "{}"
     },
 
-    "hyprland/window": {
-        "format": "",
-        "icon": true,
-        "icon-size": 22,
-        "tooltip": true,
-        "tooltip-format": "{title}"
-    },
-
     "mpd": {
-        "format": "{stateIcon}",
+        "format": "{stateIcon} {artist} - {album} - {title}",
+        "format-paused": "{stateIcon} {artist} - {album} - {title}",
         "format-disconnected": "",
-        "format-stopped": "",
+        "format-stopped": "",
         "unknown-tag": "N/A",
+        "max-length": 48,
+        "ellipsis": "…",
         "interval": 5,
         "state-icons": {
             "paused": "",
             "playing": ""
         },
-        // Full track details live in the tooltip; the bar itself is icon-only
+        // Full track details live in the tooltip
         "tooltip-format": "{artist} - {album} - {title}\n{elapsedTime:%M:%S}/{totalTime:%M:%S} · track {songPosition}/{queueLength} · volume {volume}%",
         "tooltip-format-disconnected": "MPD (disconnected)",
         "tooltip-format-stopped": "MPD (stopped)"
@@ -123,8 +118,8 @@
     },
 
     "privacy": {
-        "icon-size": 14,
-        "icon-spacing": 4,
+        "icon-size": 12,
+        "icon-spacing": 3,
         // No slide-in: keep the cluster geometry static
         "transition-duration": 0,
         "modules": [
@@ -148,9 +143,7 @@
         "hide-empty-text": true,
         "signal": 8,
         "format": "{text}",
-        "tooltip": true,
-        "on-click": "uwsm app -- foot --hold -e yay -Syu",
-        "on-click-right": "pkill -RTMIN+8 waybar"
+        "tooltip": true
     },
 
     "hyprland/language": {
@@ -164,7 +157,7 @@
 
     "clock": {
         "justify": "center",
-        "format": "{:%H\n<span foreground='#928374' size='8000' rise='-7000' line_height='0.025'>••</span>\n%M}",
+        "format": "{:%a %d %b  %H:%M}",
         "tooltip-format": "<tt><small>{calendar}</small></tt>",
         "calendar": {
             "on-scroll": 1,
@@ -183,61 +176,10 @@
     },
 
     "tray": {
-        "icon-size": 16,
+        "icon-size": 13,
         "spacing": 4,
         "show-passive-items": true,
         "ignore-list": []
-    },
-
-    // Tray icons (Discord, Nicotine, ...) live in a click-to-reveal drawer
-    // so persistent tray apps don't permanently occupy space above power.
-    // Instant transition (0) matches the no-animation policy in style.css;
-    // otherwise the drawer pushing siblings up would slide/reflow.
-    "group/tray-expander": {
-        "orientation": "vertical",
-        "drawer": {
-            "transition-duration": 0,
-            "click-to-reveal": false,
-            "reveal-delay": 300,
-            "empty-if-drawer-empty": true
-        },
-        "modules": [
-            "custom/tray-expand",
-            "tray"
-        ]
-    },
-
-    "custom/tray-expand": {
-        "format": "",
-        "tooltip": false
-    },
-
-    "custom/power": {
-        "format": "󰐥",
-        "tooltip": false,
-        "menu": "on-click",
-        "menu-file": "$HOME/.config/waybar/power_menu.xml",
-        "menu-actions": {
-            "shutdown": "shutdown",
-            "reboot": "reboot",
-            "suspend": "systemctl suspend",
-            "logout": "uwsm stop"
-        }
     }
-},
-{
-    // Companion bar that draws the two workspace-corner fillets at the
-    // right edge of the main bar. Hyprland anchors it to the usable area,
-    // so margin-left 0 puts it immediately right of the 40px bar.
-    "name": "corners",
-    "position": "left",
-    "layer": "bottom",
-    "width": 10,
-    "margin-left": 0,
-    "exclusive": false,
-    "passthrough": true,
-    "modules-left": [],
-    "modules-center": [],
-    "modules-right": []
 }
 ]

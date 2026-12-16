@@ -1,20 +1,6 @@
-/* Gruvbox palette matched to Hyprland appearance.lua.
-   GTK3 has no var(); @define-color is its native mechanism. */
-@define-color gb_bg0    #1d2021;
-@define-color gb_bg1    #282828;
-@define-color gb_bg3    #3c3836;
-@define-color gb_fg     #ebdbb2;
-@define-color gb_gray   #928374;
-@define-color gb_dim    #665c54;
-@define-color gb_aqua   #8ec07c;
-@define-color gb_yellow #fabd2f;
-@define-color gb_orange #fe8019;
-@define-color gb_green  #b8bb26;
-@define-color gb_red    #fb4934;
-
 * {
-    font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
-    font-size: 13px;
+    font-family: "Inter", "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
+    font-size: 12px;
     min-height: 0;
     border: none;
     border-radius: 0;
@@ -23,7 +9,7 @@
 /* Kill the theme's gradient/shadow paint and transitions on buttons.
    The :hover/:active variants are needed because Adwaita's own state rules
    otherwise outrank the bare `button` selector and paint a gradient that
-   cross-fades, which made workspace pills look like they were growing. */
+   cross-fades. */
 button,
 button:hover,
 button:active {
@@ -33,36 +19,30 @@ button:active {
     transition: none;
 }
 
-/* No transition here on purpose: GTK inherits transition-property/duration
-   from this ancestor onto every child widget, which made workspace pills
-   animate their size when switching. The bar background never changes. */
+/* Thin top bar, slightly translucent so wallpaper/window colour bleeds
+   through without needing a blur layer rule.
+   No transition here on purpose: GTK inherits transition-property/duration
+   from this ancestor onto every child widget. */
 window#waybar {
-    background-color: @gb_bg1;
-    color: @gb_fg;
+    background-color: alpha(black, 0.5);
+    color: white;
 }
 
-/* Second bar: the two workspace-corner fillets next to the 40px bar.
-   It is 10px wide and transparent except for the two corner arcs; the
-   radius matches Hyprland's decoration:rounding (10) and the bar colour
-   is @gb_bg1, so the fillets track the palette.
-   GTK3 drops a radial-gradient whose two stops share a position, hence
-   the 9px/10px band instead of transparent 10px / @gb_bg1 10px. */
-window#waybar.corners {
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    background-image:
-        radial-gradient(circle 10px at 10px 10px, transparent 9px, @gb_bg1 10px),
-        radial-gradient(circle 10px at 10px 0px, transparent 9px, @gb_bg1 10px);
-    background-size: 10px 10px, 10px 10px;
-    background-position: 0 0, 0 100%;
-    background-repeat: no-repeat, no-repeat;
+/* Soft shadow for legibility over the translucent bar. Scoped to the bar
+   labels/images only, not tooltips/menus; the button reset above has lower
+   specificity, so these win inside buttons too. */
+window#waybar label {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+window#waybar image {
+    -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 tooltip {
-    background-color: @gb_bg0;
-    color: @gb_fg;
-    border: 1px solid @gb_yellow;
+    background-color: black;
+    color: white;
+    border: 1px solid alpha(white, 0.15);
     border-radius: 10px;
 }
 
@@ -70,254 +50,161 @@ tooltip label {
     padding: 4px 8px;
 }
 
-/* --- Workspaces (top): one uniform pill size; only colour changes.
-   A constant geometry avoids the reflow that made the column jump when
-   switching. GTK3 cannot smoothly interpolate min-width/padding/font-size,
-   so equal-sized buttons are the reliable fix. */
+/* --- Workspaces (left): one app icon per workspace (taskbar mode), or a
+   dot when empty. Inactive slots are dimmed; the active one gets a 2px
+   underline. Every slot reserves the same border height so nothing shifts. */
 #workspaces {
-    padding: 6px 0;
+    padding: 0 4px;
 }
 
-#workspaces button {
-    padding: 0;
-    margin: 2px 2px;
-    min-width: 36px;
-    min-height: 32px;
-    font-size: 18px;
-    color: @gb_aqua;
+#workspaces > button {
+    padding: 0 4px;
+    margin: 0 1px;
+    min-width: 0;
+    min-height: 20px;
+    color: white;
     background-color: transparent;
-    border-radius: 10px;
+    border-bottom: 2px solid transparent;
+    opacity: 0.55;
 }
 
-/* Persistent slot with no windows: dimmer than an occupied workspace */
-#workspaces button.empty {
-    color: @gb_dim;
+/* Give the empty-slot label the same content width as a 14px app icon so
+   every workspace occupies an identical slot. */
+#workspaces > button.empty label.workspace-label {
+    min-width: 14px;
 }
 
-/* Visible scratchpad (special:magic) */
-#workspaces button.special {
-    color: @gb_green;
+#workspaces > button.empty {
+    opacity: 0.35;
 }
 
-/* Same inset pill as active: border-box clipping rounds all four corners */
-#workspaces button:hover {
-    background-color: @gb_bg3;
-    color: @gb_yellow;
+#workspaces > button:hover {
+    opacity: 1;
 }
 
-#workspaces button.active {
-    font-weight: bold;
-    color: @gb_orange;
-    background-color: alpha(@gb_orange, 0.16);
+#workspaces > button.active {
+    opacity: 1;
+    border-bottom-color: white;
 }
 
-#workspaces button.urgent {
-    background-color: @gb_red;
-    color: @gb_bg1;
-    font-weight: bold;
+#workspaces > button.urgent {
+    opacity: 1;
+    border-bottom-color: white;
     animation: urgent-blink 1s ease-in-out infinite alternate;
 }
 
 @keyframes urgent-blink {
-    from { background-color: @gb_red; }
-    to   { background-color: @gb_fg; }
+    from { opacity: 1; }
+    to   { opacity: 0.35; }
 }
 
-/* --- Submap / focused window (middle) --- */
+/* Taskbar window icons are real images inside the workspace button;
+   strip the inner button chrome so only the outer slot is visible. */
+#workspaces > button button.taskbar-window {
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+    background-color: transparent;
+    border: none;
+    opacity: 1;
+}
+
+/* --- Submap / mode indicator --- */
 #submap {
-    padding: 6px 0;
-    margin: 0 4px;
-    color: @gb_green;
+    padding: 0 4px;
+    margin: 0 2px;
     font-style: italic;
 }
 
-/* The centre container packs modules at their natural width and the
-   window's icon is packed at the start of its own horizontal box, so
-   the side margins are what put it on the bar axis. */
-#window image {
-    margin: 0 9px;
-}
-
-/* --- Bottom cluster: one 36px inset pill per module.
-   36px + 2px each side = the full 40px bar width. `.module` is the
-   widget carrying the module name: the label for text modules, the
-   box for tray/icon modules. Privacy's box has the name but no class. --- */
+/* --- Status cluster: white text, no hover background. Outer margin and
+   inner padding are separate so pill modules keep the same rhythm. --- */
+.modules-center .module,
 .modules-right .module,
 #privacy,
-#tray-expander {
-    min-width: 36px;
-    padding: 6px 0;
-    margin: 0 2px;
-    border-radius: 10px;
+#tray {
+    padding: 0 4px;
+    margin: 0 3px;
+    color: white;
 }
 
 #clock {
-    font-size: 13px;
-}
-
-#mpd {
-    color: @gb_green;
+    font-weight: 600;
 }
 
 #mpd.paused,
 #mpd.stopped,
-#mpd.disconnected {
-    color: @gb_gray;
-}
-
-/* Privacy indicators: mic live is the danger signal, screenshare is notice.
-   Colour only, so the cluster geometry stays static. */
-#privacy-item.audio-in {
-    color: @gb_red;
-}
-
-#privacy-item.screenshare {
-    color: @gb_yellow;
-}
-
-#wireplumber.muted {
-    color: @gb_red;
-}
-
+#mpd.disconnected,
+#wireplumber.muted,
 #network.disconnected {
-    color: @gb_red;
+    opacity: 0.55;
 }
 
 #bluetooth.off,
 #bluetooth.disabled,
 #bluetooth.no-controller {
-    color: @gb_dim;
+    opacity: 0.4;
 }
 
-#bluetooth.connected {
-    color: @gb_green;
-}
-
-#bluetooth.discoverable,
-#bluetooth.discovering,
-#bluetooth.pairable {
-    color: @gb_yellow;
-}
-
-#clock {
-    font-weight: bold;
-    color: @gb_yellow;
-}
-
-/* Only visible when a systemd unit has failed. Colour-only blink
-   (like workspace urgent): background/colour, never size. */
+/* Persistent semantic pills: only visible while the condition is active.
+   The module widget itself (or privacy item) carries the background, so
+   hidden modules show nothing. */
+#privacy-item,
+#custom-updates,
 #systemd-failed-units {
-    color: @gb_red;
-    font-weight: bold;
-    animation: failed-blink 1s ease-in-out infinite alternate;
+    color: white;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-bottom: 1px;
 }
 
-@keyframes failed-blink {
-    from { background-color: @gb_red; color: @gb_bg1; }
-    to   { background-color: transparent; color: @gb_red; }
+#privacy-item {
+    background-color: orange;
 }
 
-/* Updates pending: attention, not error — red stays reserved for
-   failures and a live microphone. */
 #custom-updates {
-    color: @gb_yellow;
+    background-color: royalblue;
 }
 
-/* Breathing room between functional groups */
-#clock,
-#tray {
-    margin-top: 6px;
+#systemd-failed-units {
+    background-color: firebrick;
+    font-weight: 600;
 }
 
-/* Hover feedback for the bottom cluster. Waybar sets the prelight state
-   on the event box's direct child: the label for text modules, or the
-   anonymous box for custom/power, whose label we reach from that box.
-   Pill geometry (including radius) comes from the cluster rule above. */
-#mpd:hover,
-#bluetooth:hover,
-#wireplumber:hover,
-#network:hover,
-#language:hover,
-#clock:hover,
-#tray-expander:hover,
-#custom-updates:hover,
-#systemd-failed-units:hover,
-box:hover > #custom-power {
-    background-color: @gb_bg3;
-}
-
-/* --- GTK menus (power + tray) ---
+/* --- GTK menus (tray icons) ---
    Waybar registers this CSS provider for the entire screen, so these rules
-   also reach the libdbusmenu GtkMenu used by tray icons and the GtkMenu built
-   from power_menu.xml. */
+   reach the libdbusmenu GtkMenu used by tray icons. */
 menu {
-    background-color: @gb_bg1;
-    color: @gb_fg;
-    border: 1px solid @gb_bg3;
-    border-radius: 10px;
+    background-color: alpha(black, 0.8);
+    color: white;
+    border: 1px solid white;
     padding: 4px;
 }
 
 menu menuitem {
     padding: 6px 12px;
-    border-radius: 6px;
 }
 
 menu menuitem:hover {
-    background-color: @gb_bg3;
-    color: @gb_yellow;
+    background-color: alpha(white, 0.12);
+    color: white;
 }
 
 menu menuitem:disabled {
-    color: @gb_gray;
+    opacity: 0.45;
 }
 
-/* Separators in tray / power menus (the power menu itself has none) */
 menu separator {
-    background-color: @gb_bg3;
+    background-color: white;
     min-height: 1px;
     margin: 3px 6px;
 }
 
-/* --- Tray / power --- */
-
-/* Tray drawer leader (chevron): dim when collapsed, bright when open.
-   The group itself carries .expanded while the drawer is revealed. */
-#custom-tray-expand {
-    color: @gb_gray;
-}
-
-#tray-expander.expanded #custom-tray-expand {
-    color: @gb_fg;
-}
-
-/* No tray items at all: hide the whole drawer, leader included
-   (the group gets .empty via empty-if-drawer-empty in config). */
-#tray-expander.empty,
-#tray-expander.empty * {
-    min-width: 0;
-    min-height: 0;
-    padding: 0;
-    margin: 0;
-    border: none;
-    font-size: 0;
-    opacity: 0;
-}
-
+/* --- Tray --- */
 #tray > .passive {
     -gtk-icon-effect: dim;
 }
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: @gb_red;
-    border-radius: 10px;
-}
-
-#custom-power {
-    color: @gb_orange;
-    font-size: 16px;
-    /* Same pill height as the cluster; margins keep the icon at the same
-       absolute position while lifting the pill off the bar's bottom edge. */
-    margin: 2px 2px 6px;
 }

@@ -18,9 +18,9 @@ fi
 names=$(printf '%s\n' "$list" | head -n 10 | cut -d' ' -f1)
 
 if [ "$count" -gt 10 ]; then
-    tooltip_raw=$(printf '%s\n…\n\nClick to update' "$names")
+    tooltip_raw=$(printf '%s\n…\n\nUpdate with yay' "$names")
 else
-    tooltip_raw=$(printf '%s\n\nClick to update' "$names")
+    tooltip_raw=$(printf '%s\n\nUpdate with yay' "$names")
 fi
 
 # Escape for a JSON string: backslash, quote, newline -> \n
@@ -33,4 +33,4 @@ tooltip=$(printf '%s' "$tooltip_raw" | awk '
         printf "%s", $0
     }')
 
-printf '{"text":"󰚰 %s","tooltip":"%s"}\n' "$display" "$tooltip"
+printf '{"text":"󰚰\u2002%s","tooltip":"%s"}\n' "$display" "$tooltip"
