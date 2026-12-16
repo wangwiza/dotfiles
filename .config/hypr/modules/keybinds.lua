@@ -21,7 +21,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Applications
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("uwsm app -- " .. terminal), { description = "Terminal" })
-hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd(menu), { description = "Application launcher (rofi run)" })
+hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd("uwsm app -- " .. menu), { description = "Application launcher (rofi run)" })
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd("uwsm app -- " .. fileManager), { description = "File manager (yazi)" })
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("uwsm app -- " .. browser), { description = "Browser (librewolf)" })
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd("uwsm app -- " .. music), { description = "Music (rmpc)" })
