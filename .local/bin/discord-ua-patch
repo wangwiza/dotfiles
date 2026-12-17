@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+# discord-ua-patch — re-apply the local Discord VPN user-agent patch.
+#
+# Discord ships a stock Linux Electron user agent, which some VPN exit IPs
+# get 403'd by Discord's edge/WAF. The fix is to prepend a small shim to
+# bundle.js inside resources/app.asar that presents a Windows user agent.
+#
+# This script is idempotent and safe to run on every launch. It never
+# restarts Discord.
+
+set -uo pipefail
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/discord"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/discord-ua-patch"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/discord-ua-patch"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+LOCK_FILE="$RUNTIME_DIR/discord-ua-patch.lock"
+MARKER='local VPN fix: present as Windows'
+ASAR_JS="$DATA_DIR/node_modules/@electron/asar/bin/asar.mjs"
+NODE_BIN="${NODE_BIN:-$(command -v node || true)}"
+
+WORK=""
+OUT=""
+PATCHED=0
+FAILED=0
+
+cleanup() {
+  if [[ -n "$WORK" ]]; then rm -rf "$WORK"; fi
+  if [[ -n "$OUT" ]]; then rm -f "$OUT"; fi
+  return 0
+}
+trap cleanup EXIT
+
+log() {
+  logger -t discord-ua-patch "$*" 2>/dev/null || true
+  printf 'discord-ua-patch: %s\n' "$*" >&2
+}
+
+notify() {
+  local urgency=$1 title=$2 body=$3
+  command -v notify-send >/dev/null 2>&1 || return 0
+  [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] || return 0
+  notify-send -u "$urgency" -a "Discord UA patch" "$title" "$body" >/dev/null 2>&1 || true
+}
+
+# Recover the asar tool from the npx cache if the vendored copy is missing.
+if [[ ! -f "$ASAR_JS" ]]; then
+  ASAR_JS=$(find "$HOME/.npm/_npx" -path '*/@electron/asar/bin/asar.mjs' -print -quit 2>/dev/null || true)
+fi
+
+if [[ -z "$NODE_BIN" ]]; then
+  log "node not found; cannot patch"
+  notify critical "Discord VPN patch failed" "Node.js was not found; Discord will start unpatched."
+  exit 1
+fi
+
+if [[ ! -f "$ASAR_JS" ]]; then
+  log "@electron/asar not found; cannot patch"
+  notify critical "Discord VPN patch failed" "@electron/asar was not found; Discord will start unpatched."
+  exit 1
+fi
+
+# Only one patcher at a time.
+exec 9>"$LOCK_FILE" || exit 1
+if ! flock -n 9; then
+  log "another patcher is already running; skipping"
+  exit 0
+fi
+
+mkdir -p "$CACHE_DIR" "$DATA_DIR/orig"
+
+INJECT=$(cat <<'JS'
+/* local VPN fix: present as Windows to Discord's edge/WAF (the Linux Electron UA gets 403 on some VPN exit IPs) */
+try {
+  var __dApp = require('electron').app;
+  var __dFs = require('fs');
+  var __dPath = require('path');
+  var __dVer = '';
+  try {
+    __dVer = JSON.parse(__dFs.readFileSync(__dPath.join(__dirname, '..', 'build_info.json'), 'utf8')).version || '';
+  } catch (__e) {}
+  var __dTail = 'AppleWebKit/537.36 (KHTML, like Gecko)'
+    + (__dVer ? ' discord/' + __dVer : '')
+    + (process.versions.chrome ? ' Chrome/' + process.versions.chrome : '')
+    + (process.versions.electron ? ' Electron/' + process.versions.electron : '')
+    + ' Safari/537.36';
+  __dApp.userAgentFallback = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ' + __dTail;
+} catch (__dErr) {}
+JS
+)
+
+patch_asar() {
+  local asar=$1
+  local ver
+  ver=$(basename "$(dirname "$(dirname "$asar")")")
+
+  if grep -aqF "$MARKER" "$asar"; then
+    return 0
+  fi
+
+  log "patching $ver"
+
+  # Let a concurrent updater finish writing before we read the archive.
+  local prev=-1 cur i
+  for i in 1 2 3 4 5; do
+    cur=$(stat -c %s "$asar" 2>/dev/null) || return 1
+    [[ "$cur" == "$prev" ]] && break
+    prev=$cur
+    sleep 1
+  done
+
+  WORK=$(mktemp -d "$CACHE_DIR/work.XXXXXX") || return 1
+  OUT="$(dirname "$asar")/.app.asar.new.$$"
+
+  if ! "$NODE_BIN" "$ASAR_JS" extract "$asar" "$WORK" >/dev/null 2>&1; then
+    log "extract failed for $ver"
+    return 1
+  fi
+
+  if [[ ! -f "$WORK/bundle.js" ]]; then
+    log "bundle.js missing from $ver"
+    return 1
+  fi
+
+  if grep -qF "$MARKER" "$WORK/bundle.js"; then
+    log "$ver already patched in bundle.js; repacking not needed"
+    return 0
+  fi
+
+  local new_bundle="$WORK/.bundle.js.new"
+  { printf '%s' "$INJECT"; cat "$WORK/bundle.js"; } > "$new_bundle" || return 1
+  mv -f "$new_bundle" "$WORK/bundle.js" || return 1
+
+  if ! "$NODE_BIN" "$ASAR_JS" pack "$WORK" "$OUT" >/dev/null 2>&1; then
+    log "repack failed for $ver"
+    return 1
+  fi
+
+  if ! grep -aqF "$MARKER" "$OUT"; then
+    log "verification failed for $ver (marker missing)"
+    return 1
+  fi
+
+  if ! "$NODE_BIN" "$ASAR_JS" list "$OUT" 2>/dev/null | grep -qx '/bundle.js'; then
+    log "verification failed for $ver (bundle.js missing)"
+    return 1
+  fi
+
+  local backup="$DATA_DIR/orig/${ver}-app.asar"
+  if [[ ! -f "$backup" ]]; then
+    cp -p "$asar" "$backup" || { log "backup failed for $ver"; return 1; }
+  fi
+
+  chmod --reference="$asar" "$OUT" 2>/dev/null || chmod 644 "$OUT"
+  chown --reference="$asar" "$OUT" 2>/dev/null || true
+
+  if ! mv -f "$OUT" "$asar"; then
+    log "replace failed for $ver"
+    return 1
+  fi
+  OUT=""
+
+  PATCHED=1
+  log "patched $ver"
+  return 0
+}
+
+shopt -s nullglob
+asars=( "$CONFIG_DIR"/app-*/resources/app.asar )
+shopt -u nullglob
+
+if [[ ${#asars[@]} -eq 0 ]]; then
+  log "no Discord app.asar found under $CONFIG_DIR"
+  exit 0
+fi
+
+for asar in "${asars[@]}"; do
+  WORK=""
+  OUT=""
+  if ! patch_asar "$asar"; then
+    FAILED=1
+  fi
+  cleanup
+  WORK=""
+  OUT=""
+done
+
+if [[ "$FAILED" -eq 1 ]]; then
+  notify critical "Discord VPN patch failed" "Discord will start unpatched; see: journalctl -t discord-ua-patch"
+  exit 1
+fi
+
+if [[ "$PATCHED" -eq 1 ]] && pgrep -f "^${CONFIG_DIR}/app-.*/Discord" >/dev/null 2>&1; then
+  notify normal "Discord VPN patch applied" "Restart Discord to use the patched user agent."
+fi
+
+exit 0

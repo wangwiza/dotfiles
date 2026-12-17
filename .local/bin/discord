@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Launch Discord after re-applying the VPN user-agent patch.
+# The patcher is idempotent and must never block Discord from starting.
+set -u
+
+"$HOME/.local/bin/discord-ua-patch" >/dev/null 2>&1 || true
+exec /usr/bin/discord "$@"
