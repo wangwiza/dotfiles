@@ -52,6 +52,10 @@ hl.bind(mainMod .. " + CTRL + left",  hl.dsp.window.move({ direction = "left" })
 hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.move({ direction = "right" }), { description = "Move window right" })
 hl.bind(mainMod .. " + CTRL + up",    hl.dsp.window.move({ direction = "up" }), { description = "Move window up" })
 hl.bind(mainMod .. " + CTRL + down",  hl.dsp.window.move({ direction = "down" }), { description = "Move window down" })
+hl.bind(mainMod .. " + CTRL + H",  hl.dsp.window.move({ direction = "left" }), { description = "Move window left" })
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.window.move({ direction = "right" }), { description = "Move window right" })
+hl.bind(mainMod .. " + CTRL + K",    hl.dsp.window.move({ direction = "up" }), { description = "Move window up" })
+hl.bind(mainMod .. " + CTRL + J",  hl.dsp.window.move({ direction = "down" }), { description = "Move window down" })
 
 hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { description = "Resize window left" })
 hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { description = "Resize window right" })
@@ -85,6 +89,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, descr
 -- Utilities
 hl.bind(mainMod .. " + slash",  hl.dsp.exec_cmd(cheatsheet), { description = "Keybind cheatsheet" })
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("rofimoji --action type"), { description = "Emoji picker" })
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("~/.config/waybar/scripts/dnd.sh toggle"), { description = "Toggle Do Not Disturb" })
 
 -- Session
 hl.bind(mainMod .. " + Escape",  hl.dsp.exec_cmd(powerMenu), { description = "Session menu (power menu)" })

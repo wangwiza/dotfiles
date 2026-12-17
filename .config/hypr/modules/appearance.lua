@@ -110,3 +110,21 @@ hl.config({
         allow_new_top_layers_over_existing_fullscreen = true, -- Set to false to make newly mapped top layers render below existing covering fullscreen window
     },
 })
+
+-- Frosted-glass blur on mako notifications and the waybar (including its
+-- tray menus/tooltips via blur_popups). ignore_alpha keeps the blur inside
+-- rounded corners (transparent pixels stay transparent).
+hl.layer_rule({
+    name = "notifications-blur",
+    match = { namespace = "^notifications$" },
+    blur = true,
+    ignore_alpha = 0.1,
+})
+
+hl.layer_rule({
+    name = "waybar-blur",
+    match = { namespace = "^waybar$" },
+    blur = true,
+    blur_popups = true,
+    ignore_alpha = 0.1,
+})

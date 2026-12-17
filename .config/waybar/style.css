@@ -24,7 +24,7 @@ button:active {
    No transition here on purpose: GTK inherits transition-property/duration
    from this ancestor onto every child widget. */
 window#waybar {
-    background-color: alpha(black, 0.5);
+    background-color: alpha(black, 0.3);
     color: white;
 }
 
@@ -40,7 +40,7 @@ window#waybar image {
 }
 
 tooltip {
-    background-color: black;
+    background-color: alpha(black, 0.5);
     color: white;
     border: 1px solid alpha(white, 0.15);
     border-radius: 10px;
@@ -146,6 +146,15 @@ tooltip label {
     opacity: 0.4;
 }
 
+/* DND: bell = notifications enabled (subtle), moon = DND active (prominent). */
+#custom-dnd.dnd-off {
+    opacity: 0.55;
+}
+
+#custom-dnd.dnd-on {
+    opacity: 1;
+}
+
 /* Persistent semantic pills: only visible while the condition is active.
    The module widget itself (or privacy item) carries the background, so
    hidden modules show nothing. */
@@ -175,14 +184,16 @@ tooltip label {
    Waybar registers this CSS provider for the entire screen, so these rules
    reach the libdbusmenu GtkMenu used by tray icons. */
 menu {
-    background-color: alpha(black, 0.8);
+    background-color: alpha(black, 0.5);
     color: white;
-    border: 1px solid white;
-    padding: 4px;
+    border: 1px solid alpha(white, 0.15);
+    border-radius: 10px;
+    padding: 6px;
 }
 
 menu menuitem {
-    padding: 6px 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
 }
 
 menu menuitem:hover {
@@ -195,7 +206,7 @@ menu menuitem:disabled {
 }
 
 menu separator {
-    background-color: white;
+    background-color: alpha(white, 0.15);
     min-height: 1px;
     margin: 3px 6px;
 }

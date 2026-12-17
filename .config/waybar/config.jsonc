@@ -15,11 +15,12 @@
         "mpd"
     ],
     "modules-right": [
-        "custom/updates",
         "systemd-failed-units",
+        "custom/updates",
         "privacy",
         "tray",
         "hyprland/language",
+        "custom/dnd",
         "wireplumber",
         "network",
         "bluetooth",
@@ -136,6 +137,15 @@
         "on-click": "uwsm app -- foot --hold -e systemctl --failed",
         "on-click-right": "uwsm app -- foot --hold -e systemctl --user --failed"
     },
+    "custom/dnd": {
+        "exec": "$HOME/.config/waybar/scripts/dnd.sh",
+        "interval": "once",
+        "signal": 9,
+        "return-type": "json",
+        "tooltip": true,
+        "on-click": "$HOME/.config/waybar/scripts/dnd.sh toggle"
+    },
+
     "custom/updates": {
         "exec": "$HOME/.config/waybar/scripts/updates.sh",
         "interval": 3600,
