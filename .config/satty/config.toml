@@ -1,0 +1,8 @@
+[general]
+# Save to a lowercase screenshots folder under the XDG pictures dir (~/pictures).
+output-filename = "~/pictures/screenshots/screenshot-%Y-%m-%d_%H-%M-%S.png"
+copy-command = "wl-copy"
+# Close satty after a save/copy action.
+early-exit = ["all"]
+# Keep copy and save as distinct choices: Ctrl+C copies, Ctrl+S saves.
+save-after-copy = false

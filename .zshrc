@@ -59,7 +59,7 @@ if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
 fi
 
 # nvim
-alias v='NVIM_APPNAME=nvchad nvim'
+alias v=nvim
 export EDITOR=nvim
 export VISUAL=nvim
 
