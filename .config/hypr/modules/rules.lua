@@ -17,6 +17,16 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    -- Keep the satty screenshot editor floating and centered.
+    name  = "satty-floating",
+    match = { class = "^(com\\.gabm\\.satty|org\\.satty\\.satty)$" },
+
+    no_anim = true,
+    float   = true,
+    center  = true,
+})
+
+hl.window_rule({
     -- Fix some dragging issues with XWayland
     name  = "fix-xwayland-drags",
     match = {

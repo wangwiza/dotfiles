@@ -111,15 +111,17 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("rmpc next"),        { locked = true, d
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("rmpc prev"),        { locked = true, description = "Previous track" })
 
 
--- Region: clipboard only
+-- Region: annotate in satty, then choose to save and/or copy.
+-- save location and copy command are set in ~/.config/satty/config.toml
 hl.bind("Print", hl.dsp.exec_cmd(
-    'grim -g "$(slurp)" - | wl-copy && ' ..
-    'notify-send -t 1000 "Screenshot" "Copied region to clipboard"'
-), { description = "Screenshot region to clipboard" })
+    'mkdir -p "$(xdg-user-dir PICTURES)/screenshots" && ' ..
+    'geom="$(slurp)" && [ -n "$geom" ] && ' ..
+    'grim -g "$geom" -t ppm - | satty --filename -'
+), { description = "Screenshot region (satty)" })
 
 -- Full screen: save and copy
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(
-    'mkdir -p "$(xdg-user-dir PICTURES)/Screenshots" && ' ..
-    'grim - | tee >(wl-copy) > "$(xdg-user-dir PICTURES)/Screenshots/Screenshot-$(date +%F_%H-%M-%S).png" && ' ..
+    'mkdir -p "$(xdg-user-dir PICTURES)/screenshots" && ' ..
+    'grim - | tee >(wl-copy) > "$(xdg-user-dir PICTURES)/screenshots/screenshot-$(date +%F_%H-%M-%S).png" && ' ..
     'notify-send -t 1000 "Screenshot" "Saved and copied full screenshot"'
 ), { description = "Screenshot full screen to file and clipboard" })
