@@ -157,7 +157,7 @@
 
     "systemd-failed-units": {
         "hide-on-ok": true,
-        "format": "󰅚 {nr_failed}",
+        "format": "󰅚\u2002{nr_failed}",
         "format-ok": "",
         "tooltip-format": "{nr_failed} failed — system {nr_failed_system} · user {nr_failed_user}",
         "on-click": "uwsm app -- foot --hold -e systemctl --failed",
