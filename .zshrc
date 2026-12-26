@@ -1,18 +1,18 @@
 # Lines configured by zsh-newuser-install
-setopt autocd extendedglob notify
+setopt extendedglob notify
 unsetopt beep
-bindkey -v
 # End of lines configured by zsh-newuser-install
 # The following lines were added by compinstall
-zstyle :compinstall filename '/home/will/.zshrc'
+bindkey -v
 
 autoload -Uz compinit
 compinit
 # End of lines added by compinstall
 
-# MPD/RMPC
-export MPD_HOST="$XDG_RUNTIME_DIR/mpd/socket"
 
+
+
+# https://wiki.archlinux.org/title/Zsh
 # create a zkbd compatible hash;
 # to add other keys to this hash, see: man 5 terminfo
 typeset -g -A key
@@ -57,15 +57,10 @@ if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
     add-zle-hook-widget -Uz zle-line-init zle_application_mode_start
     add-zle-hook-widget -Uz zle-line-finish zle_application_mode_stop
 fi
+# End of https://wiki.archlinux.org/title/Zsh
 
 # nvim
 alias v=nvim
-export EDITOR=nvim
-export VISUAL=nvim
-
-# manual plugins
-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # yazi auto cd 'q', or 'Q'
 function y() {
@@ -76,33 +71,39 @@ function y() {
 	command rm -f -- "$tmp"
 }
 
-fastfetch
-
-
-
-# invoke plugins
+# initialize tools
 eval "$(starship init zsh)"
 eval "$(zoxide init zsh)"
-
 eval "$(atuin init zsh)"
 
-# foot shell integration: OSC 7 (cwd) + OSC 133 (prompt/command marks)
+# foot shell integration (from the foot wiki)
 autoload -Uz add-zsh-hook
-_foot_precmd() {
-    local ret=$?
-    if [[ -n $_foot_cmd_running ]]; then
-        unset _foot_cmd_running
-        printf '\e]133;D%s\e\\' "$ret"
+
+# OSC 7: report cwd changes
+function osc7-pwd() {
+    emulate -L zsh # also sets localoptions for us
+    setopt extendedglob
+    local LC_ALL=C
+    printf '\e]7;file://%s%s\e\' $HOST ${PWD//(#m)([^@-Za-z&-;_~])/%${(l:2::0:)$(([##16]#MATCH))}}
+}
+
+function chpwd-osc7-pwd() {
+    (( ZSH_SUBSHELL )) || osc7-pwd
+}
+add-zsh-hook -Uz chpwd chpwd-osc7-pwd
+
+# OSC 133: prompt and command marks
+function precmd {
+    if ! builtin zle; then
+        print -n "\e]133;D\e\\"
     fi
-    printf '\e]133;A\e\\'
-    printf '\e]7;file://%s%s\e\\' "$HOST" "$PWD"
-    return $ret
+    print -Pn "\e]133;A\e\\"
 }
-_foot_preexec() {
-    _foot_cmd_running=1
-    printf '\e]133;C\e\\'
+
+function preexec {
+    print -n "\e]133;C\e\\"
 }
-add-zsh-hook precmd _foot_precmd
-add-zsh-hook preexec _foot_preexec
-# Run first so $? is the command's status, not a later hook's (e.g. starship's)
-precmd_functions=(_foot_precmd ${precmd_functions:#_foot_precmd})
+
+# manual plugins (source at the end; syntax highlighting last)
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
